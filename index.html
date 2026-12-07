@@ -278,7 +278,7 @@
       border: 2px solid #c4b5fd;
       border-radius: 14px;
       padding: 10px;
-      margin-top: 8px;
+      margin-bottom: 8px;
     }
     .custom-modal-title { font-size: 12.5px; font-weight: 800; color: #5b21b6; margin-bottom: 4px; }
     .banner-result {
@@ -367,19 +367,7 @@
         <button type="button" class="mode-tab" id="tabTurn">🔄 Bergantian</button>
       </div>
 
-      <div class="players-bar" id="playersBar"></div>
-      <div class="turn-banner" id="turnBanner">🤝 Semua anggota keluarga bebas menebak!</div>
-
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span style="font-size:12.5px; font-weight:800; color:#475569;">Sisa Balon:</span>
-        <span id="scoreText" style="font-size:12.5px; font-weight:800; color:#0284c7;">Skor: 0</span>
-      </div>
-      <div class="balloons" id="balloonsDisplay">🎈🎈🎈🎈🎈🎈🎈</div>
-      <div class="clue-box" id="clueDisplay">Petunjuk: ...</div>
-      <div id="resultBanner" class="banner-result hidden"></div>
-      <div class="word-slots" id="wordSlots"></div>
-
-      <div style="display:flex; gap:8px; margin-top:8px;">
+      <div style="display:flex; gap:8px; margin-bottom:8px;">
         <button type="button" id="btnNextAuto" class="btn btn-blue btn-sm" style="flex:1;">🎲 Soal Baru</button>
         <button type="button" id="btnToggleCustom" class="btn btn-purple btn-sm" style="flex:1;">✍️ Buat Soal Sendiri</button>
       </div>
@@ -393,6 +381,18 @@
           <button type="button" id="btnCancelCustom" class="btn" style="flex:1; background:#e2e8f0; color:#334155;">Batal</button>
         </div>
       </div>
+
+      <div class="players-bar" id="playersBar"></div>
+      <div class="turn-banner" id="turnBanner">🤝 Semua anggota keluarga bebas menebak!</div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:12.5px; font-weight:800; color:#475569;">Sisa Balon:</span>
+        <span id="scoreText" style="font-size:12.5px; font-weight:800; color:#0284c7;">Skor: 0</span>
+      </div>
+      <div class="balloons" id="balloonsDisplay">🎈🎈🎈🎈🎈🎈🎈</div>
+      <div class="clue-box" id="clueDisplay">Petunjuk: ...</div>
+      <div id="resultBanner" class="banner-result hidden"></div>
+      <div class="word-slots" id="wordSlots"></div>
 
       <div class="keyboard" id="keyboard"></div>
 
