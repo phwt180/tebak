@@ -110,6 +110,7 @@
       font-weight: 800;
       cursor: pointer;
     }
+    .btn:active { transform: scale(0.98); }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-blue { background: #0284c7; color: white; }
     .btn-amber { background: #d97706; color: white; }
@@ -404,8 +405,155 @@
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
   <script>
+    // BUILT-IN MINI MQTT 3.1.1 OVER WEBSOCKET CLIENT (0 EXTERNAL DEPENDENCY)
+    class MiniMQTT {
+      constructor(url, clientId) {
+        this.url = url;
+        this.clientId = clientId;
+        this.ws = null;
+        this.connected = false;
+        this.packetId = 1;
+        this.onConnect = null;
+        this.onMessage = null;
+        this.onClose = null;
+        this.pingTimer = null;
+        this.buf = new Uint8Array(0);
+      }
+
+      encodeStr(str) {
+        const bytes = new TextEncoder().encode(str);
+        const out = new Uint8Array(2 + bytes.length);
+        out[0] = (bytes.length >> 8) & 0xff;
+        out[1] = bytes.length & 0xff;
+        out.set(bytes, 2);
+        return out;
+      }
+
+      encodeLen(len) {
+        const res = [];
+        do {
+          let byte = len % 128;
+          len = Math.floor(len / 128);
+          if (len > 0) byte |= 128;
+          res.push(byte);
+        } while (len > 0);
+        return new Uint8Array(res);
+      }
+
+      buildPacket(header, payload) {
+        const lenBytes = this.encodeLen(payload.length);
+        const pkt = new Uint8Array(1 + lenBytes.length + payload.length);
+        pkt[0] = header;
+        pkt.set(lenBytes, 1);
+        pkt.set(payload, 1 + lenBytes.length);
+        return pkt;
+      }
+
+      connect() {
+        this.ws = new WebSocket(this.url, "mqtt");
+        this.ws.binaryType = "arraybuffer";
+
+        this.ws.onopen = () => {
+          const proto = this.encodeStr("MQTT");
+          const cid = this.encodeStr(this.clientId);
+          const payload = new Uint8Array(proto.length + 4 + cid.length);
+          payload.set(proto, 0);
+          let o = proto.length;
+          payload[o++] = 4; // MQTT 3.1.1
+          payload[o++] = 2; // Clean session
+          payload[o++] = 0;
+          payload[o++] = 30; // Keep alive 30s
+          payload.set(cid, o);
+          this.ws.send(this.buildPacket(0x10, payload));
+        };
+
+        this.ws.onmessage = (ev) => {
+          const incoming = new Uint8Array(ev.data);
+          const merged = new Uint8Array(this.buf.length + incoming.length);
+          merged.set(this.buf, 0);
+          merged.set(incoming, this.buf.length);
+          this.buf = merged;
+
+          while (this.buf.length >= 2) {
+            let mult = 1, remLen = 0, idx = 1, b = 0;
+            do {
+              if (idx >= this.buf.length) return;
+              b = this.buf[idx++];
+              remLen += (b & 127) * mult;
+              mult *= 128;
+            } while ((b & 128) !== 0);
+
+            if (this.buf.length < idx + remLen) return;
+            const header = this.buf[0];
+            const body = this.buf.slice(idx, idx + remLen);
+            this.buf = this.buf.slice(idx + remLen);
+
+            const type = header >> 4;
+            if (type === 2) { // CONNACK
+              this.connected = true;
+              this.pingTimer = setInterval(() => {
+                if (this.ws && this.ws.readyState === 1) {
+                  this.ws.send(new Uint8Array([0xc0, 0x00]));
+                }
+              }, 20000);
+              if (this.onConnect) this.onConnect();
+            } else if (type === 3) { // PUBLISH
+              const qos = (header >> 1) & 3;
+              const tLen = (body[0] << 8) | body[1];
+              const topic = new TextDecoder().decode(body.slice(2, 2 + tLen));
+              const pStart = 2 + tLen + (qos > 0 ? 2 : 0);
+              const msg = new TextDecoder().decode(body.slice(pStart));
+              if (this.onMessage) this.onMessage(topic, msg);
+            }
+          }
+        };
+
+        this.ws.onclose = () => {
+          this.connected = false;
+          if (this.pingTimer) clearInterval(this.pingTimer);
+          if (this.onClose) this.onClose();
+        };
+
+        this.ws.onerror = () => {
+          if (this.ws) this.ws.close();
+        };
+      }
+
+      subscribe(topics) {
+        if (!this.connected || !this.ws) return;
+        const pid = this.packetId++;
+        const parts = [new Uint8Array([(pid >> 8) & 0xff, pid & 0xff])];
+        topics.forEach((t) => {
+          parts.push(this.encodeStr(t));
+          parts.push(new Uint8Array([0]));
+        });
+        const total = parts.reduce((s, p) => s + p.length, 0);
+        const payload = new Uint8Array(total);
+        let offset = 0;
+        parts.forEach((p) => { payload.set(p, offset); offset += p.length; });
+        this.ws.send(this.buildPacket(0x82, payload));
+      }
+
+      publish(topic, message, retain = false) {
+        if (!this.connected || !this.ws) return;
+        const tBytes = this.encodeStr(topic);
+        const mBytes = new TextEncoder().encode(message);
+        const payload = new Uint8Array(tBytes.length + mBytes.length);
+        payload.set(tBytes, 0);
+        payload.set(mBytes, tBytes.length);
+        this.ws.send(this.buildPacket(retain ? 0x31 : 0x30, payload));
+      }
+
+      end() {
+        this.connected = false;
+        if (this.pingTimer) clearInterval(this.pingTimer);
+        if (this.ws) {
+          try { this.ws.close(); } catch (e) {}
+        }
+      }
+    }
+
     const QUESTION_BANKS = {
       hewan: [
         { word: "GAJAH", clue: "Hewan darat terbesar dengan belalai panjang dan telinga lebar.", info: "Gajah memakai belalainya untuk minum dan mengambil makanan." },
@@ -579,31 +727,18 @@
     }
 
     function connectMQTT(code, isCreator, brokerIndex = 0) {
-      if (typeof mqtt === "undefined") {
-        showStatus("Koneksi internet belum siap. Muat ulang halaman atau coba Mode 1 HP di bawah.", "error");
-        $("btnCreateRoom").disabled = false;
-        $("btnJoinRoom").disabled = false;
-        return;
-      }
-
       myName = $("playerNameInput").value.trim() || myRole;
       roomCode = code;
       isSolo = false;
 
       if (client) {
-        try { client.end(true); } catch (e) {}
+        try { client.end(); } catch (e) {}
       }
 
       const brokerUrl = BROKERS[brokerIndex];
       showStatus("Menghubungkan ke jaringan keluarga (" + (brokerIndex + 1) + "/" + BROKERS.length + ")...");
 
-      client = mqtt.connect(brokerUrl, {
-        clientId: "keluarga_" + myId + "_" + Date.now(),
-        connectTimeout: 8000,
-        reconnectPeriod: 3000
-      });
-
-      const baseTopic = "keluarga_tebak_edukasi_v5_2026/" + roomCode;
+      const baseTopic = "keluarga_tebak_standalone_v6_2026/" + roomCode;
       const stateTopic = baseTopic + "/state";
       const actionTopic = baseTopic + "/action";
       let connected = false;
@@ -612,56 +747,61 @@
         if (!connected && brokerIndex + 1 < BROKERS.length) {
           connectMQTT(code, isCreator, brokerIndex + 1);
         } else if (!connected) {
-          showStatus("Gagal terhubung ke internet. Periksa koneksi datamu lalu coba lagi.", "error");
+          showStatus("Gagal terhubung ke server jaringan. Periksa koneksi internetmu atau coba Mode 1 HP.", "error");
           $("btnCreateRoom").disabled = false;
           $("btnJoinRoom").disabled = false;
         }
-      }, 8500);
+      }, 7500);
 
-      client.on("connect", () => {
+      try {
+        client = new MiniMQTT(brokerUrl, "keluarga_" + myId + "_" + Date.now());
+      } catch (err) {
+        clearTimeout(fallbackTimer);
+        showStatus("Browser memblokir koneksi jaringan: " + err.message, "error");
+        $("btnCreateRoom").disabled = false;
+        $("btnJoinRoom").disabled = false;
+        return;
+      }
+
+      client.onConnect = () => {
         connected = true;
         clearTimeout(fallbackTimer);
         $("connBadge").textContent = "Online";
         $("connBadge").classList.add("online");
+        client.subscribe([stateTopic, actionTopic]);
 
-        client.subscribe([stateTopic, actionTopic], (err) => {
-          if (err) {
-            showStatus("Gagal masuk ke ruang: " + err.message, "error");
-            return;
-          }
-          if (isCreator) {
-            const first = getRandomQuestion("hewan", "");
-            gameState = {
-              topic: "hewan",
-              word: first.word,
-              clue: first.clue,
-              info: first.info,
-              guessed: [],
-              maxLives: 7,
-              score: 0,
-              playMode: "coop",
-              turnOrder: [myId],
-              turnIndex: 0,
-              secretAuthorId: null,
-              players: { [myId]: { name: myName, emoji: myEmoji } }
-            };
-            publishState();
-            enterGameScreen();
-          } else {
-            client.publish(actionTopic, JSON.stringify({
-              type: "JOIN",
-              playerId: myId,
-              name: myName,
-              emoji: myEmoji
-            }));
-            enterGameScreen();
-          }
-        });
-      });
+        if (isCreator) {
+          const first = getRandomQuestion("hewan", "");
+          gameState = {
+            topic: "hewan",
+            word: first.word,
+            clue: first.clue,
+            info: first.info,
+            guessed: [],
+            maxLives: 7,
+            score: 0,
+            playMode: "coop",
+            turnOrder: [myId],
+            turnIndex: 0,
+            secretAuthorId: null,
+            players: { [myId]: { name: myName, emoji: myEmoji } }
+          };
+          publishState();
+          enterGameScreen();
+        } else {
+          client.publish(actionTopic, JSON.stringify({
+            type: "JOIN",
+            playerId: myId,
+            name: myName,
+            emoji: myEmoji
+          }), false);
+          enterGameScreen();
+        }
+      };
 
-      client.on("message", (topic, payload) => {
+      client.onMessage = (topic, payload) => {
         try {
-          const data = JSON.parse(payload.toString());
+          const data = JSON.parse(payload);
           if (topic === stateTopic) {
             gameState = data;
             if (!gameState.players) gameState.players = {};
@@ -694,24 +834,26 @@
             }
           }
         } catch (e) {}
-      });
+      };
+
+      client.connect();
     }
 
     function publishState() {
       if (isSolo || !client || !client.connected) return;
-      const stateTopic = "keluarga_tebak_edukasi_v5_2026/" + roomCode + "/state";
-      client.publish(stateTopic, JSON.stringify(gameState), { retain: true });
+      const stateTopic = "keluarga_tebak_standalone_v6_2026/" + roomCode + "/state";
+      client.publish(stateTopic, JSON.stringify(gameState), true);
     }
 
     function sendReaction(text) {
       showToast(myEmoji + " " + myName + ": " + text);
       if (isSolo || !client || !client.connected) return;
-      const actionTopic = "keluarga_tebak_edukasi_v5_2026/" + roomCode + "/action";
+      const actionTopic = "keluarga_tebak_standalone_v6_2026/" + roomCode + "/action";
       client.publish(actionTopic, JSON.stringify({
         type: "REACT",
         sender: myEmoji + " " + myName,
         text: text
-      }));
+      }), false);
     }
 
     function enterGameScreen() {
@@ -1017,7 +1159,7 @@
 
     $("btnLeave").addEventListener("click", () => {
       if (client) {
-        try { client.end(true); } catch (e) {}
+        try { client.end(); } catch (e) {}
       }
       $("gameScreen").classList.add("hidden");
       $("lobbyScreen").classList.remove("hidden");
