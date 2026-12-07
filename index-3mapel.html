@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tebak Seru Keluarga - Main Bareng</title>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <style>
+    :root {
+      --primary: #0284c7;
+      --accent: #f59e0b;
+      --text: #1e293b;
+      --muted: #64748b;
+      --card: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 14px;
+      background: linear-gradient(180deg, #fef3c7 0%, #e0f2fe 100%);
+      min-height: 100vh;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+      position: relative;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .title {
+      font-size: 19px;
+      font-weight: 800;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sound-btn {
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 99px;
+      padding: 4px 9px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .badge.online {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+      letter-spacing: 0.5px;
+      margin: 14px 0 8px;
+      text-transform: uppercase;
+    }
+
+    .roles {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .role-btn {
+      border: 2px solid #e2e8f0;
+      background: #f8fafc;
+      border-radius: 16px;
+      padding: 10px 6px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+
+    .role-btn.active {
+      border-color: #ec4899;
+      background: #fdf2f8;
+      transform: scale(1.02);
+    }
+
+    .role-btn .emoji {
+      font-size: 26px;
+      display: block;
+    }
+
+    .role-btn .label {
+      font-size: 14px;
+      font-weight: 700;
+      margin-top: 4px;
+      display: block;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 11px 14px;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      outline: none;
+      margin-top: 8px;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--primary);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .panel {
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .panel-blue {
+      background: #eff6ff;
+      border: 2px solid #bfdbfe;
+    }
+
+    .panel-amber {
+      background: #fffbeb;
+      border: 2px solid #fde68a;
+    }
+
+    .panel h3 {
+      margin: 6px 0 4px;
+      font-size: 15px;
+    }
+
+    .panel p {
+      margin: 0 0 10px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-blue {
+      background: #0284c7;
+      color: white;
+    }
+
+    .btn-amber {
+      background: #d97706;
+      color: white;
+    }
+
+    .btn-purple {
+      background: #7c3aed;
+      color: white;
+    }
+
+    .btn-outline {
+      background: #f0fdf4;
+      border: 2px solid #86efac;
+      color: #166534;
+      margin-top: 12px;
+    }
+
+    .btn-sm {
+      padding: 8px 10px;
+      font-size: 12.5px;
+      border-radius: 10px;
+      width: auto;
+    }
+
+    .status-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      background: #f1f5f9;
+      color: #334155;
+      display: none;
+    }
+
+    .status-box.show { display: block; }
+    .status-box.error { background: #fee2e2; color: #b91c1c; }
+
+    .hidden { display: none !important; }
+
+    .room-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      padding: 9px 12px;
+      border-radius: 16px;
+      margin-bottom: 10px;
+    }
+
+    .room-code {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #0284c7;
+    }
+
+    .players-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .player-chip {
+      background: #f1f5f9;
+      border: 2px solid #cbd5e1;
+      border-radius: 99px;
+      padding: 4px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      transition: all 0.2s;
+    }
+
+    .player-chip.active-turn {
+      background: #fef08a;
+      border-color: #eab308;
+      color: #854d0e;
+      box-shadow: 0 2px 8px rgba(234, 179, 8, 0.3);
+    }
+
+    .topic-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .topic-btn {
+      border: 2px solid #e2e8f0;
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 8px 4px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #475569;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+
+    .topic-btn.active {
+      border-color: #0284c7;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .mode-bar {
+      display: flex;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    .mode-tab {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 7px 6px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #64748b;
+      cursor: pointer;
+    }
+
+    .mode-tab.active {
+      background: white;
+      color: #0f172a;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.06);
+    }
+
+    .turn-banner {
+      text-align: center;
+      padding: 7px 10px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .turn-banner.my-turn {
+      background: #dcfce7;
+      color: #15803d;
+      border: 1.5px solid #86efac;
+    }
+
+    .turn-banner.wait-turn {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .balloons {
+      text-align: center;
+      font-size: 24px;
+      letter-spacing: 3px;
+      margin: 6px 0;
+      min-height: 34px;
+    }
+
+    .clue-box {
+      background: #fef9c3;
+      border: 2px dashed #facc15;
+      border-radius: 16px;
+      padding: 11px 12px;
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #854d0e;
+      margin: 8px 0;
+      line-height: 1.4;
+    }
+
+    .word-slots {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin: 14px 0;
+    }
+
+    .slot {
+      width: 34px;
+      height: 42px;
+      border-bottom: 4px solid #334155;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 23px;
+      font-weight: 900;
+      color: #0f172a;
+      background: #f8fafc;
+      border-radius: 8px 8px 0 0;
+    }
+
+    .slot.space {
+      border-bottom: none;
+      background: transparent;
+      width: 14px;
+    }
+
+    .keyboard {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .keyboard.numpad {
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .key {
+      padding: 12px 0;
+      border: none;
+      border-radius: 10px;
+      background: #e2e8f0;
+      font-size: 16px;
+      font-weight: 800;
+      color: #1e293b;
+      cursor: pointer;
+    }
+
+    .keyboard.numpad .key {
+      padding: 15px 0;
+      font-size: 20px;
+      border-radius: 14px;
+    }
+
+    .key:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .key.correct {
+      background: #22c55e;
+      color: white;
+      opacity: 1;
+    }
+
+    .key.wrong {
+      background: #cbd5e1;
+      color: #94a3b8;
+      opacity: 0.45;
+    }
+
+    .reactions {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 14px;
+    }
+
+    .react-btn {
+      flex: 1;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 8px 4px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .floating-toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: white;
+      padding: 10px 18px;
+      border-radius: 99px;
+      font-weight: 700;
+      font-size: 13.5px;
+      z-index: 999;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.22);
+      animation: popIn 0.25s ease;
+      max-width: 90%;
+      text-align: center;
+    }
+
+    @keyframes popIn {
+      from { transform: translate(-50%, -15px); opacity: 0;
