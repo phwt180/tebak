@@ -4,65 +4,46 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Tebak Seru Keluarga - Main Bareng</title>
-  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <style>
-    :root {
-      --primary: #0284c7;
-      --accent: #f59e0b;
-      --text: #1e293b;
-      --muted: #64748b;
-      --card: #ffffff;
-    }
-
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-
     body {
       margin: 0;
       padding: 14px;
       background: linear-gradient(180deg, #fef3c7 0%, #e0f2fe 100%);
       min-height: 100vh;
-      color: var(--text);
+      color: #1e293b;
       display: flex;
       justify-content: center;
       align-items: flex-start;
     }
-
     .app {
       width: 100%;
       max-width: 480px;
-      background: var(--card);
+      background: #ffffff;
       border-radius: 24px;
       padding: 18px;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
-      position: relative;
     }
-
     .header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 14px;
     }
-
     .title {
       font-size: 19px;
       font-weight: 800;
       color: #0f172a;
-      display: flex;
-      align-items: center;
-      gap: 6px;
     }
-
     .header-actions {
       display: flex;
       align-items: center;
       gap: 6px;
     }
-
     .sound-btn {
       border: 1.5px solid #cbd5e1;
       background: #f8fafc;
@@ -71,7 +52,6 @@
       font-size: 13px;
       cursor: pointer;
     }
-
     .badge {
       font-size: 12px;
       font-weight: 700;
@@ -80,27 +60,19 @@
       background: #e2e8f0;
       color: #334155;
     }
-
-    .badge.online {
-      background: #dcfce7;
-      color: #15803d;
-    }
-
+    .badge.online { background: #dcfce7; color: #15803d; }
     .section-label {
       font-size: 12px;
       font-weight: 800;
-      color: var(--muted);
-      letter-spacing: 0.5px;
+      color: #64748b;
       margin: 14px 0 8px;
       text-transform: uppercase;
     }
-
     .roles {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
     }
-
     .role-btn {
       border: 2px solid #e2e8f0;
       background: #f8fafc;
@@ -108,27 +80,13 @@
       padding: 10px 6px;
       cursor: pointer;
       text-align: center;
-      transition: all 0.15s;
     }
-
     .role-btn.active {
       border-color: #ec4899;
       background: #fdf2f8;
-      transform: scale(1.02);
     }
-
-    .role-btn .emoji {
-      font-size: 26px;
-      display: block;
-    }
-
-    .role-btn .label {
-      font-size: 14px;
-      font-weight: 700;
-      margin-top: 4px;
-      display: block;
-    }
-
+    .role-btn .emoji { font-size: 26px; display: block; }
+    .role-btn .label { font-size: 14px; font-weight: 700; margin-top: 4px; display: block; }
     input[type="text"] {
       width: 100%;
       padding: 11px 14px;
@@ -139,18 +97,12 @@
       outline: none;
       margin-top: 8px;
     }
-
-    input[type="text"]:focus {
-      border-color: var(--primary);
-    }
-
     .grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
       margin-top: 8px;
     }
-
     .panel {
       border-radius: 18px;
       padding: 14px;
@@ -158,29 +110,10 @@
       flex-direction: column;
       justify-content: space-between;
     }
-
-    .panel-blue {
-      background: #eff6ff;
-      border: 2px solid #bfdbfe;
-    }
-
-    .panel-amber {
-      background: #fffbeb;
-      border: 2px solid #fde68a;
-    }
-
-    .panel h3 {
-      margin: 6px 0 4px;
-      font-size: 15px;
-    }
-
-    .panel p {
-      margin: 0 0 10px;
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.35;
-    }
-
+    .panel-blue { background: #eff6ff; border: 2px solid #bfdbfe; }
+    .panel-amber { background: #fffbeb; border: 2px solid #fde68a; }
+    .panel h3 { margin: 6px 0 4px; font-size: 15px; }
+    .panel p { margin: 0 0 10px; font-size: 12px; color: #64748b; line-height: 1.35; }
     .btn {
       width: 100%;
       border: none;
@@ -189,47 +122,18 @@
       font-size: 14px;
       font-weight: 800;
       cursor: pointer;
-      transition: transform 0.1s, opacity 0.2s;
     }
-
-    .btn:active {
-      transform: scale(0.97);
-    }
-
-    .btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    .btn-blue {
-      background: #0284c7;
-      color: white;
-    }
-
-    .btn-amber {
-      background: #d97706;
-      color: white;
-    }
-
-    .btn-purple {
-      background: #7c3aed;
-      color: white;
-    }
-
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-blue { background: #0284c7; color: white; }
+    .btn-amber { background: #d97706; color: white; }
+    .btn-purple { background: #7c3aed; color: white; }
     .btn-outline {
       background: #f0fdf4;
       border: 2px solid #86efac;
       color: #166534;
       margin-top: 12px;
     }
-
-    .btn-sm {
-      padding: 8px 10px;
-      font-size: 12.5px;
-      border-radius: 10px;
-      width: auto;
-    }
-
+    .btn-sm { padding: 8px 10px; font-size: 12.5px; border-radius: 10px; width: auto; }
     .status-box {
       margin-top: 12px;
       padding: 10px 12px;
@@ -240,12 +144,9 @@
       color: #334155;
       display: none;
     }
-
     .status-box.show { display: block; }
     .status-box.error { background: #fee2e2; color: #b91c1c; }
-
     .hidden { display: none !important; }
-
     .room-bar {
       display: flex;
       justify-content: space-between;
@@ -256,21 +157,8 @@
       border-radius: 16px;
       margin-bottom: 10px;
     }
-
-    .room-code {
-      font-size: 20px;
-      font-weight: 900;
-      letter-spacing: 2px;
-      color: #0284c7;
-    }
-
-    .players-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-
+    .room-code { font-size: 20px; font-weight: 900; letter-spacing: 2px; color: #0284c7; }
+    .players-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
     .player-chip {
       background: #f1f5f9;
       border: 2px solid #cbd5e1;
@@ -278,23 +166,14 @@
       padding: 4px 10px;
       font-size: 13px;
       font-weight: 700;
-      transition: all 0.2s;
     }
-
-    .player-chip.active-turn {
-      background: #fef08a;
-      border-color: #eab308;
-      color: #854d0e;
-      box-shadow: 0 2px 8px rgba(234, 179, 8, 0.3);
-    }
-
+    .player-chip.active-turn { background: #fef08a; border-color: #eab308; color: #854d0e; }
     .topic-bar {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
       margin-bottom: 8px;
     }
-
     .topic-btn {
       border: 2px solid #e2e8f0;
       background: #f8fafc;
@@ -304,16 +183,8 @@
       font-weight: 800;
       color: #475569;
       cursor: pointer;
-      text-align: center;
-      transition: all 0.15s;
     }
-
-    .topic-btn.active {
-      border-color: #0284c7;
-      background: #e0f2fe;
-      color: #0369a1;
-    }
-
+    .topic-btn.active { border-color: #0284c7; background: #e0f2fe; color: #0369a1; }
     .mode-bar {
       display: flex;
       background: #f1f5f9;
@@ -322,7 +193,6 @@
       gap: 4px;
       margin-bottom: 10px;
     }
-
     .mode-tab {
       flex: 1;
       border: none;
@@ -334,13 +204,7 @@
       color: #64748b;
       cursor: pointer;
     }
-
-    .mode-tab.active {
-      background: white;
-      color: #0f172a;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.06);
-    }
-
+    .mode-tab.active { background: white; color: #0f172a; }
     .turn-banner {
       text-align: center;
       padding: 7px 10px;
@@ -351,26 +215,9 @@
       background: #e0f2fe;
       color: #0369a1;
     }
-
-    .turn-banner.my-turn {
-      background: #dcfce7;
-      color: #15803d;
-      border: 1.5px solid #86efac;
-    }
-
-    .turn-banner.wait-turn {
-      background: #fef3c7;
-      color: #92400e;
-    }
-
-    .balloons {
-      text-align: center;
-      font-size: 24px;
-      letter-spacing: 3px;
-      margin: 6px 0;
-      min-height: 34px;
-    }
-
+    .turn-banner.my-turn { background: #dcfce7; color: #15803d; }
+    .turn-banner.wait-turn { background: #fef3c7; color: #92400e; }
+    .balloons { text-align: center; font-size: 24px; letter-spacing: 3px; margin: 6px 0; min-height: 34px; }
     .clue-box {
       background: #fef9c3;
       border: 2px dashed #facc15;
@@ -381,17 +228,8 @@
       font-weight: 600;
       color: #854d0e;
       margin: 8px 0;
-      line-height: 1.4;
     }
-
-    .word-slots {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 6px;
-      margin: 14px 0;
-    }
-
+    .word-slots { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 14px 0; }
     .slot {
       width: 34px;
       height: 42px;
@@ -401,29 +239,12 @@
       justify-content: center;
       font-size: 23px;
       font-weight: 900;
-      color: #0f172a;
       background: #f8fafc;
       border-radius: 8px 8px 0 0;
     }
-
-    .slot.space {
-      border-bottom: none;
-      background: transparent;
-      width: 14px;
-    }
-
-    .keyboard {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
-      margin-top: 12px;
-    }
-
-    .keyboard.numpad {
-      grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
-    }
-
+    .slot.space { border-bottom: none; background: transparent; width: 14px; }
+    .keyboard { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 12px; }
+    .keyboard.numpad { grid-template-columns: repeat(5, 1fr); gap: 8px; }
     .key {
       padding: 12px 0;
       border: none;
@@ -434,37 +255,11 @@
       color: #1e293b;
       cursor: pointer;
     }
-
-    .keyboard.numpad .key {
-      padding: 15px 0;
-      font-size: 20px;
-      border-radius: 14px;
-    }
-
-    .key:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    .key.correct {
-      background: #22c55e;
-      color: white;
-      opacity: 1;
-    }
-
-    .key.wrong {
-      background: #cbd5e1;
-      color: #94a3b8;
-      opacity: 0.45;
-    }
-
-    .reactions {
-      display: flex;
-      justify-content: space-between;
-      gap: 6px;
-      margin-top: 14px;
-    }
-
+    .keyboard.numpad .key { padding: 15px 0; font-size: 20px; border-radius: 14px; }
+    .key:disabled { opacity: 0.45; cursor: not-allowed; }
+    .key.correct { background: #22c55e; color: white; opacity: 1; }
+    .key.wrong { background: #cbd5e1; color: #94a3b8; opacity: 0.45; }
+    .reactions { display: flex; justify-content: space-between; gap: 6px; margin-top: 14px; }
     .react-btn {
       flex: 1;
       background: #f8fafc;
@@ -475,7 +270,6 @@
       font-weight: 700;
       cursor: pointer;
     }
-
     .floating-toast {
       position: fixed;
       top: 18px;
@@ -488,11 +282,139 @@
       font-weight: 700;
       font-size: 13.5px;
       z-index: 999;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.22);
-      animation: popIn 0.25s ease;
       max-width: 90%;
       text-align: center;
     }
+    .custom-modal {
+      background: #f5f3ff;
+      border: 2px solid #c4b5fd;
+      border-radius: 16px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .custom-modal-title { font-size: 13px; font-weight: 800; color: #5b21b6; margin-bottom: 4px; }
+    .banner-result {
+      text-align: center;
+      padding: 12px;
+      border-radius: 16px;
+      margin: 8px 0;
+      font-weight: 800;
+      font-size: 14px;
+    }
+    .banner-win { background: #dcfce7; color: #166534; }
+    .banner-lose { background: #fee2e2; color: #991b1b; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="title">🎈 Tebak Seru Keluarga</div>
+      <div class="header-actions">
+        <button type="button" id="btnSound" class="sound-btn">🔊</button>
+        <span id="connBadge" class="badge">Siap</span>
+      </div>
+    </div>
 
-    @keyframes popIn {
-      from { transform: translate(-50%, -15px); opacity: 0;
+    <div id="lobbyScreen">
+      <div class="section-label">1. Pilih Peran / Namamu:</div>
+      <div class="roles">
+        <button type="button" class="role-btn active" data-role="Ayah" data-emoji="👨">
+          <span class="emoji">👨</span><span class="label">Ayah</span>
+        </button>
+        <button type="button" class="role-btn" data-role="Ibu" data-emoji="👩">
+          <span class="emoji">👩</span><span class="label">Ibu</span>
+        </button>
+        <button type="button" class="role-btn" data-role="Anak" data-emoji="👧">
+          <span class="emoji">👧</span><span class="label">Anak</span>
+        </button>
+      </div>
+      <input type="text" id="playerNameInput" value="Ayah" placeholder="Tulis namamu..." maxlength="15" />
+
+      <div class="section-label">2. Main Bersama Keluarga (2–3 HP):</div>
+      <div class="grid-2">
+        <div class="panel panel-blue">
+          <div>
+            <div style="font-size:24px;">🏠</div>
+            <h3>Buat Ruang Main</h3>
+            <p>Buat kode ruang &amp; bagikan ke HP Ibu/Anak.</p>
+          </div>
+          <button type="button" id="btnCreateRoom" class="btn btn-blue">Buat Ruang</button>
+        </div>
+        <div class="panel panel-amber">
+          <div>
+            <div style="font-size:24px;">🔑</div>
+            <h3>Gabung Ruang</h3>
+            <input type="text" id="joinCodeInput" placeholder="KODE" maxlength="6" style="text-transform:uppercase; text-align:center; letter-spacing:2px; margin-bottom:8px; padding:8px;" />
+          </div>
+          <button type="button" id="btnJoinRoom" class="btn btn-amber">Masuk Ruang</button>
+        </div>
+      </div>
+
+      <button type="button" id="btnSoloMode" class="btn btn-outline">📱 Coba Main Sendiri / Giliran 1 HP</button>
+      <div id="lobbyStatus" class="status-box"></div>
+    </div>
+
+    <div id="gameScreen" class="hidden">
+      <div class="room-bar" id="roomBar">
+        <div>
+          <div style="font-size:11px; color:#64748b; font-weight:700;">KODE RUANG</div>
+          <div class="room-code" id="displayRoomCode">------</div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button type="button" id="btnCopyCode" class="btn btn-blue btn-sm">📋 Salin Kode</button>
+          <button type="button" id="btnLeave" class="btn btn-sm" style="background:#e2e8f0; color:#334155;">Keluar</button>
+        </div>
+      </div>
+
+      <div class="topic-bar">
+        <button type="button" class="topic-btn active" data-topic="hewan">🦁 Hewan</button>
+        <button type="button" class="topic-btn" data-topic="inggris">🇬🇧 B. Inggris</button>
+        <button type="button" class="topic-btn" data-topic="matematika">🔢 Matematika</button>
+      </div>
+
+      <div class="mode-bar" id="modeBar">
+        <button type="button" class="mode-tab active" id="tabCoop">🤝 Main Bareng (Bebas)</button>
+        <button type="button" class="mode-tab" id="tabTurn">🔄 Main Bergantian</button>
+      </div>
+
+      <div class="players-bar" id="playersBar"></div>
+      <div class="turn-banner" id="turnBanner">🤝 Semua anggota keluarga bebas menebak!</div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:13px; font-weight:800; color:#475569;">Sisa Balon Udara:</span>
+        <span id="scoreText" style="font-size:13px; font-weight:800; color:#0284c7;">Skor Keluarga: 0</span>
+      </div>
+      <div class="balloons" id="balloonsDisplay">🎈🎈🎈🎈🎈🎈🎈</div>
+      <div class="clue-box" id="clueDisplay">Petunjuk: ...</div>
+      <div id="resultBanner" class="banner-result hidden"></div>
+      <div class="word-slots" id="wordSlots"></div>
+
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button type="button" id="btnNextAuto" class="btn btn-blue btn-sm" style="flex:1;">🎲 Soal Baru</button>
+        <button type="button" id="btnToggleCustom" class="btn btn-purple btn-sm" style="flex:1;">✍️ Buat Soal Sendiri</button>
+      </div>
+
+      <div id="customWordBox" class="custom-modal hidden">
+        <div class="custom-modal-title">🤫 Buat Soal Rahasia untuk Keluarga:</div>
+        <input type="text" id="customWordInput" placeholder="Jawaban (huruf atau angka)" maxlength="18" style="text-transform:uppercase; background:white;" />
+        <input type="text" id="customClueInput" placeholder="Petunjuk atau soal hitungannya..." maxlength="90" style="background:white;" />
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <button type="button" id="btnSendCustom" class="btn btn-purple" style="flex:2;">🚀 Kirim Soal</button>
+          <button type="button" id="btnCancelCustom" class="btn" style="flex:1; background:#e2e8f0; color:#334155;">Batal</button>
+        </div>
+      </div>
+
+      <div class="keyboard" id="keyboard"></div>
+
+      <div class="reactions">
+        <button type="button" class="react-btn" data-react="👏 Hebat!">👏 Hebat!</button>
+        <button type="button" class="react-btn" data-react="❤️ Semangat!">❤️ Semangat!</button>
+        <button type="button" class="react-btn" data-react="😂 Lucu!">😂 Lucu!</button>
+        <button type="button" class="react-btn" data-react="🤔 Hmmm...">🤔 Hmmm...</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+  <script>
+    const QUESTION_
