@@ -3,1652 +3,905 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Tebak Hewan Seru - Misi Balon Udara Keluarga</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Fredoka & Inter -->
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <!-- PeerJS dengan CDN Cadangan Otomatis -->
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" onerror="loadFallbackPeerJS()"></script>
-  <script>
-    function loadFallbackPeerJS() {
-      if (typeof Peer === 'undefined') {
-        const script = document.createElement('script');
-        script.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
-        document.head.appendChild(script);
-      }
-    }
-  </script>
+  <title>Tebak Hewan Keluarga - Main Bareng</title>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --accent: #f59e0b;
+      --bg: #fffbeb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --success: #16a34a;
+      --danger: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
     body {
-      font-family: 'Inter', sans-serif;
-      background: linear-gradient(135deg, #e0f2fe 0%, #fef9c3 50%, #fce7f3 100%);
+      margin: 0;
+      padding: 16px;
+      background: linear-gradient(180deg, #fef3c7 0%, #e0f2fe 100%);
       min-height: 100vh;
-      touch-action: manipulation;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
     }
-    h1, h2, h3, .font-display {
-      font-family: 'Fredoka', sans-serif;
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+      position: relative;
+      overflow: hidden;
     }
-    @keyframes float {
-      0%, 100% { transform: translateY(0px) rotate(0deg); }
-      50% { transform: translateY(-6px) rotate(2deg); }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
     }
-    .balloon-float {
-      animation: float 3s ease-in-out infinite;
+
+    .title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
-    @keyframes reactionFloat {
-      0% { transform: translateY(0) scale(0.8); opacity: 0; }
-      15% { transform: translateY(-12px) scale(1.1); opacity: 1; }
-      85% { transform: translateY(-55px) scale(1); opacity: 1; }
-      100% { transform: translateY(-80px) scale(0.9); opacity: 0; }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: #e2e8f0;
+      color: #334155;
     }
-    .reaction-bubble {
-      animation: reactionFloat 2.8s ease-out forwards;
+
+    .badge.online {
+      background: #dcfce7;
+      color: #15803d;
     }
-    .key-btn {
-      transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+      letter-spacing: 0.5px;
+      margin: 14px 0 8px;
+      text-transform: uppercase;
     }
-    .key-btn:active:not(:disabled) {
-      transform: scale(0.92);
+
+    .roles {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
     }
+
+    .role-btn {
+      border: 2px solid #e2e8f0;
+      background: #f8fafc;
+      border-radius: 16px;
+      padding: 10px 6px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+
+    .role-btn.active {
+      border-color: #ec4899;
+      background: #fdf2f8;
+      transform: scale(1.02);
+    }
+
+    .role-btn .emoji {
+      font-size: 26px;
+      display: block;
+    }
+
+    .role-btn .label {
+      font-size: 14px;
+      font-weight: 700;
+      margin-top: 4px;
+      display: block;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 600;
+      outline: none;
+      margin-top: 8px;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--primary);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .panel {
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .panel-blue {
+      background: #eff6ff;
+      border: 2px solid #bfdbfe;
+    }
+
+    .panel-amber {
+      background: #fffbeb;
+      border: 2px solid #fde68a;
+    }
+
+    .panel h3 {
+      margin: 6px 0 4px;
+      font-size: 16px;
+    }
+
+    .panel p {
+      margin: 0 0 12px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-blue {
+      background: #0284c7;
+      color: white;
+    }
+
+    .btn-amber {
+      background: #d97706;
+      color: white;
+    }
+
+    .btn-outline {
+      background: #f0fdf4;
+      border: 2px solid #86efac;
+      color: #166534;
+      margin-top: 12px;
+    }
+
+    .btn-sm {
+      padding: 8px 12px;
+      font-size: 13px;
+      border-radius: 10px;
+      width: auto;
+    }
+
+    .status-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      background: #f1f5f9;
+      color: #334155;
+      display: none;
+    }
+
+    .status-box.show { display: block; }
+    .status-box.error { background: #fee2e2; color: #b91c1c; }
+    .status-box.ok { background: #dcfce7; color: #15803d; }
+
+    /* GAME SCREEN */
+    .hidden { display: none !important; }
+
+    .room-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      padding: 10px 14px;
+      border-radius: 16px;
+      margin-bottom: 12px;
+    }
+
+    .room-code {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #0284c7;
+    }
+
+    .players-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .player-chip {
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 99px;
+      padding: 4px 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .balloons {
+      text-align: center;
+      font-size: 24px;
+      letter-spacing: 4px;
+      margin: 8px 0;
+      min-height: 36px;
+    }
+
+    .clue-box {
+      background: #fef9c3;
+      border: 2px dashed #facc15;
+      border-radius: 16px;
+      padding: 12px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 600;
+      color: #854d0e;
+      margin: 10px 0;
+    }
+
+    .word-slots {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin: 16px 0;
+    }
+
+    .slot {
+      width: 34px;
+      height: 42px;
+      border-bottom: 4px solid #334155;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 900;
+      color: #0f172a;
+      background: #f8fafc;
+      border-radius: 8px 8px 0 0;
+    }
+
+    .slot.space {
+      border-bottom: none;
+      background: transparent;
+      width: 16px;
+    }
+
+    .keyboard {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .key {
+      padding: 12px 0;
+      border: none;
+      border-radius: 10px;
+      background: #e2e8f0;
+      font-size: 16px;
+      font-weight: 800;
+      color: #1e293b;
+      cursor: pointer;
+    }
+
+    .key.correct {
+      background: #22c55e;
+      color: white;
+    }
+
+    .key.wrong {
+      background: #cbd5e1;
+      color: #94a3b8;
+      opacity: 0.5;
+    }
+
+    .reactions {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 14px;
+    }
+
+    .react-btn {
+      flex: 1;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 8px 4px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .floating-toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: white;
+      padding: 10px 18px;
+      border-radius: 99px;
+      font-weight: 700;
+      font-size: 14px;
+      z-index: 999;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      animation: popIn 0.25s ease;
+    }
+
+    @keyframes popIn {
+      from { transform: translate(-50%, -15px); opacity: 0; }
+      to { transform: translate(-50%, 0); opacity: 1; }
+    }
+
+    .custom-modal {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    .banner-result {
+      text-align: center;
+      padding: 14px;
+      border-radius: 16px;
+      margin: 10px 0;
+      font-weight: 800;
+    }
+
+    .banner-win { background: #dcfce7; color: #166534; }
+    .banner-lose { background: #fee2e2; color: #991b1b; }
   </style>
 </head>
-<body class="text-slate-800 flex flex-col items-center justify-between p-3 sm:p-5 select-none">
-
-  <!-- Toast / Message Box (Pengganti alert) -->
-  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-11/12 max-w-md pointer-events-none flex flex-col gap-2"></div>
-
-  <!-- Floating Reaction Overlay -->
-  <div id="reaction-overlay" class="fixed inset-0 pointer-events-none z-40 overflow-hidden"></div>
-
-  <!-- Header -->
-  <header class="w-full max-w-lg flex items-center justify-between bg-white/90 backdrop-blur-md px-4 py-3 rounded-2xl shadow-sm border border-white mb-3">
-    <div class="flex items-center gap-2.5">
-      <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-400 to-orange-500 flex items-center justify-center text-white text-xl shadow-sm">
-        🦁
-      </div>
-      <div>
-        <h1 class="font-display text-lg sm:text-xl font-bold text-slate-800 leading-tight">Tebak Hewan Seru</h1>
-        <p id="header-subtitle" class="text-xs text-slate-500 font-medium">Misi Balon Udara Keluarga</p>
-      </div>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="title">🦁 Tebak Hewan Seru</div>
+      <span id="connBadge" class="badge">Siap</span>
     </div>
-    <div class="flex items-center gap-2">
-      <button type="button" id="btn-sound" title="Suara" class="p-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 transition cursor-pointer">
-        🔊
-      </button>
-      <button type="button" id="btn-leave" class="hidden px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold border border-rose-200 transition cursor-pointer">
-        Keluar
-      </button>
-    </div>
-  </header>
 
-  <!-- Main Container -->
-  <main class="w-full max-w-lg flex-1 flex flex-col justify-center">
-
-    <!-- LOBBY VIEW (Buat / Gabung / Solo) -->
-    <section id="view-lobby" class="bg-white/95 backdrop-blur-md rounded-3xl p-5 sm:p-6 shadow-lg border border-white space-y-5">
-      <div class="text-center">
-        <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-1.5">
-          Topik 1: Dunia Hewan-Hewan 🐾 (Mandiri P2P)
-        </span>
-        <h2 class="font-display text-2xl font-bold text-slate-800">Ayo Mulai Bermain!</h2>
-        <p class="text-xs sm:text-sm text-slate-500 mt-1">Pilih peranmu dulu, lalu buat ruang untuk keluarga atau gabung pakai kode.</p>
-      </div>
-
-      <!-- 1. Pilihan Peran & Avatar -->
-      <div class="space-y-2">
-        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">1. Pilih Peran / Namamu:</label>
-        <div class="grid grid-cols-3 gap-2">
-          <button type="button" id="role-btn-ayah" data-role="Ayah" data-avatar="👨" data-color="sky" class="role-card py-2.5 px-2 rounded-2xl border-2 border-sky-500 bg-sky-50 text-sky-900 font-bold text-sm flex flex-col items-center gap-0.5 shadow-sm transition cursor-pointer">
-            <span class="text-2xl">👨</span>
-            <span>Ayah</span>
-          </button>
-          <button type="button" id="role-btn-bunda" data-role="Bunda" data-avatar="👩" data-color="pink" class="role-card py-2.5 px-2 rounded-2xl border-2 border-slate-200 bg-slate-50 text-slate-700 font-bold text-sm flex flex-col items-center gap-0.5 transition cursor-pointer">
-            <span class="text-2xl">👩</span>
-            <span>Bunda</span>
-          </button>
-          <button type="button" id="role-btn-anak" data-role="Anak" data-avatar="🧒" data-color="amber" class="role-card py-2.5 px-2 rounded-2xl border-2 border-slate-200 bg-slate-50 text-slate-700 font-bold text-sm flex flex-col items-center gap-0.5 transition cursor-pointer">
-            <span class="text-2xl">🧒</span>
-            <span>Anak</span>
-          </button>
-        </div>
-        <input id="input-player-name" type="text" maxlength="14" value="Ayah" placeholder="Ketik nama panggilanmu..." class="w-full px-4 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-sky-500 focus:outline-none text-sm font-semibold bg-white" />
-      </div>
-
-      <!-- 2. Pilihan Koneksi Multiplayer -->
-      <div class="space-y-2">
-        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">2. Main Bersama Keluarga (2–3 HP):</label>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <!-- Buat Ruang Baru -->
-          <div class="p-4 rounded-2xl bg-gradient-to-b from-sky-50 to-blue-50 border border-sky-200 flex flex-col justify-between space-y-3">
-            <div>
-              <div class="text-2xl mb-1">🏠</div>
-              <h3 class="font-display font-bold text-base text-sky-900">Buat Ruang Main</h3>
-              <p class="text-[11px] text-sky-700 mt-0.5 leading-relaxed">Buat kode ruang & kirim tautan/kode ke HP istri/anak.</p>
-            </div>
-            <button type="button" id="btn-create-room" class="w-full py-3 px-4 rounded-xl bg-sky-500 hover:bg-sky-600 active:bg-sky-700 text-white font-bold text-sm shadow-md shadow-sky-200 transition cursor-pointer">
-              Buat Ruang
-            </button>
-          </div>
-
-          <!-- Gabung Ruang -->
-          <div class="p-4 rounded-2xl bg-gradient-to-b from-amber-50 to-orange-50 border border-amber-200 flex flex-col justify-between space-y-3">
-            <div>
-              <div class="text-2xl mb-1">🔑</div>
-              <h3 class="font-display font-bold text-base text-amber-900">Gabung Ruang</h3>
-              <input id="input-room-code" type="text" maxlength="6" placeholder="KODE (mis. RUSA24)" class="mt-1.5 w-full px-3 py-2 rounded-xl border border-amber-300 focus:border-amber-500 focus:outline-none text-center font-display font-bold uppercase tracking-widest text-sm bg-white" />
-            </div>
-            <button type="button" id="btn-join-room" class="w-full py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white font-bold text-sm shadow-md shadow-amber-200 transition cursor-pointer">
-              Masuk Ruang
-            </button>
-          </div>
-        </div>
-
-        <!-- Status Koneksi Lobby -->
-        <div id="lobby-status-box" class="hidden p-3 rounded-2xl bg-sky-50 border border-sky-200 text-center">
-          <p id="lobby-status-text" class="text-xs font-bold text-sky-800 animate-pulse">Menyiapkan server ruang...</p>
-        </div>
-      </div>
-
-      <!-- 3. Opsi Main Sendiri / 1 HP -->
-      <div class="pt-1 border-t border-slate-100">
-        <button type="button" id="btn-solo-mode" class="w-full py-3 px-4 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer">
-          <span>📱</span>
-          <span>Coba Main Sendiri / Giliran 1 HP (Tanpa Koneksi)</span>
+    <!-- LOBBY SCREEN -->
+    <div id="lobbyScreen">
+      <div class="section-label">1. Pilih Peran / Namamu:</div>
+      <div class="roles">
+        <button type="button" class="role-btn active" data-role="Ayah" data-emoji="👨">
+          <span class="emoji">👨</span>
+          <span class="label">Ayah</span>
+        </button>
+        <button type="button" class="role-btn" data-role="Bunda" data-emoji="👩">
+          <span class="emoji">👩</span>
+          <span class="label">Bunda</span>
+        </button>
+        <button type="button" class="role-btn" data-role="Anak" data-emoji="🧒">
+          <span class="emoji">🧒</span>
+          <span class="label">Anak</span>
         </button>
       </div>
-    </section>
+      <input type="text" id="playerNameInput" value="Ayah" placeholder="Tulis namamu..." maxlength="15" />
 
-    <!-- GAME VIEW -->
-    <section id="view-game" class="hidden space-y-3">
-
-      <!-- Info Bar: Kode Room, Salin Link & Papan Skor Keluarga -->
-      <div class="bg-white/95 backdrop-blur-md rounded-3xl p-3.5 shadow-sm border border-white">
-        <div id="room-info-header" class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-slate-100">
-          <div class="flex items-center gap-1.5">
-            <span class="text-xs font-semibold text-slate-500">Kode:</span>
-            <button type="button" id="btn-copy-code" class="px-2.5 py-1 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-display font-bold tracking-widest text-sm flex items-center gap-1 transition cursor-pointer" title="Salin Kode">
-              <span id="display-room-code">----</span>
-              <span class="text-xs">📋</span>
-            </button>
-            <button type="button" id="btn-copy-link" class="px-2.5 py-1 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-800 text-xs font-bold flex items-center gap-1 transition cursor-pointer" title="Salin Tautan Undangan">
-              <span>🔗 Salin Link</span>
-            </button>
+      <div class="section-label">2. Main Bersama Keluarga (2–3 HP):</div>
+      <div class="grid-2">
+        <div class="panel panel-blue">
+          <div>
+            <div style="font-size:24px;">🏠</div>
+            <h3>Buat Ruang Main</h3>
+            <p>Buat kode ruang & bagikan ke HP istri/anak.</p>
           </div>
-          <span id="connection-status-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700">
-            ● Terhubung (1/3)
-          </span>
+          <button type="button" id="btnCreateRoom" class="btn btn-blue">Buat Ruang</button>
         </div>
 
-        <!-- Daftar Pemain & Bintang -->
-        <div id="players-list" class="grid grid-cols-3 gap-2">
-          <!-- Diisi via JS -->
+        <div class="panel panel-amber">
+          <div>
+            <div style="font-size:24px;">🔑</div>
+            <h3>Gabung Ruang</h3>
+            <input type="text" id="joinCodeInput" placeholder="KODE" maxlength="6" style="text-transform:uppercase; text-align:center; letter-spacing:2px; margin-bottom:8px; padding:8px;" />
+          </div>
+          <button type="button" id="btnJoinRoom" class="btn btn-amber">Masuk Ruang</button>
         </div>
       </div>
 
-      <!-- SETUP RONDE (Pilih Kata Otomatis atau Buat Kata Sendiri) -->
-      <div id="panel-setup" class="hidden bg-white/95 backdrop-blur-md rounded-3xl p-5 shadow-md border border-white space-y-4">
-        <div class="text-center">
-          <div class="text-3xl mb-1">🎯</div>
-          <h2 class="font-display text-xl font-bold text-slate-800">Pilih Mode Ronde Ini</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Siapa saja di ruang ini bisa memulai permainan!</p>
+      <button type="button" id="btnSoloMode" class="btn btn-outline">📱 Coba Main Sendiri / Giliran 1 HP</button>
+      <div id="lobbyStatus" class="status-box"></div>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div id="gameScreen" class="hidden">
+      <div class="room-bar" id="roomBar">
+        <div>
+          <div style="font-size:11px; color:#64748b; font-weight:700;">KODE RUANG</div>
+          <div class="room-code" id="displayRoomCode">------</div>
         </div>
-
-        <!-- Opsi 1: Otomatis Bank Soal Hewan -->
-        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-3">
-          <div class="flex items-start gap-3">
-            <span class="text-2xl">🎲</span>
-            <div class="flex-1">
-              <h3 class="font-display font-bold text-emerald-900 text-base">Kata Otomatis (Hewan-Hewan)</h3>
-              <p class="text-xs text-emerald-700 mt-0.5">Sistem mengacak 45+ nama hewan & petunjuk seru untuk anak usia 8 tahun.</p>
-            </div>
-          </div>
-
-          <!-- Pilihan Mode Giliran -->
-          <div class="bg-white/80 p-2.5 rounded-xl border border-emerald-200 flex items-center justify-between text-xs">
-            <span class="font-bold text-emerald-900">Cara Menebak:</span>
-            <div class="flex gap-1.5">
-              <button type="button" id="mode-turn-btn" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold transition cursor-pointer">
-                Bergiliran
-              </button>
-              <button type="button" id="mode-free-btn" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-bold transition cursor-pointer">
-                Bebas Bareng
-              </button>
-            </div>
-          </div>
-
-          <button type="button" id="btn-start-auto" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm shadow-sm transition cursor-pointer">
-            Mulai Tebak Hewan Acak ✨
-          </button>
-        </div>
-
-        <!-- Opsi 2: Buat Kata Sendiri -->
-        <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200 space-y-2.5">
-          <div class="flex items-start gap-3">
-            <span class="text-2xl">✍️</span>
-            <div>
-              <h3 class="font-display font-bold text-purple-900 text-base">Buat Kata Hewan Sendiri</h3>
-              <p class="text-xs text-purple-700">Tulis nama hewan rahasia & petunjuknya, lalu biarkan keluarga menebak!</p>
-            </div>
-          </div>
-          <div class="space-y-2 pt-1">
-            <input id="custom-word-input" type="text" maxlength="16" placeholder="Nama Hewan (mis. HARIMAU)" class="w-full px-3.5 py-2.5 rounded-xl border border-purple-300 focus:border-purple-500 focus:outline-none text-sm font-bold uppercase bg-white" />
-            <input id="custom-hint-input" type="text" maxlength="85" placeholder="Petunjuk seru (mis. Kucing besar berbelang oranye)" class="w-full px-3.5 py-2.5 rounded-xl border border-purple-300 focus:border-purple-500 focus:outline-none text-xs bg-white" />
-            <button type="button" id="btn-start-custom" class="w-full py-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-sm shadow-sm transition cursor-pointer">
-              Pasang Soal Rahasia 🤫
-            </button>
-          </div>
+        <div style="display:flex; gap:6px;">
+          <button type="button" id="btnCopyCode" class="btn btn-blue btn-sm">📋 Salin Kode</button>
+          <button type="button" id="btnLeave" class="btn btn-sm" style="background:#e2e8f0; color:#334155;">Keluar</button>
         </div>
       </div>
 
-      <!-- ACTIVE GAMEPLAY PANEL -->
-      <div id="panel-play" class="hidden space-y-3">
+      <div class="players-bar" id="playersBar"></div>
 
-        <!-- Visual Balon Udara + Petunjuk + Kotak Huruf -->
-        <div class="bg-white/95 backdrop-blur-md rounded-3xl p-4 shadow-md border border-white text-center space-y-3">
-          
-          <!-- Banner Giliran -->
-          <div id="turn-banner" class="py-2 px-3 rounded-2xl font-display font-bold text-sm transition-colors">
-            Giliran menebak...
-          </div>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:13px; font-weight:800; color:#475569;">Sisa Balon Udara:</span>
+        <span id="scoreText" style="font-size:13px; font-weight:800; color:#0284c7;">Skor Keluarga: 0</span>
+      </div>
+      <div class="balloons" id="balloonsDisplay">🎈🎈🎈🎈🎈🎈🎈</div>
 
-          <!-- Visual Balon Udara (Pengganti Hangman ramah anak) -->
-          <div class="bg-gradient-to-b from-sky-100 via-sky-50 to-amber-50 rounded-2xl p-3 border border-sky-200 relative overflow-hidden">
-            <div class="flex items-center justify-between text-[11px] font-bold text-sky-800 mb-1 px-1">
-              <span>🎈 Balon Udara Penjaga</span>
-              <span id="balloons-left-text">7 Balon Tersisa</span>
-            </div>
-            
-            <!-- Deretan 7 Balon -->
-            <div id="balloons-container" class="flex justify-center items-center gap-1.5 sm:gap-2.5 py-1.5">
-              <!-- Balon di-render JS -->
-            </div>
+      <div class="clue-box" id="clueDisplay">Petunjuk: ...</div>
 
-            <!-- Keranjang Hewan Lucu -->
-            <div class="mt-1 flex flex-col items-center">
-              <div class="w-16 h-1 border-t-2 border-dashed border-amber-400 mb-1"></div>
-              <div id="basket-character" class="text-3xl transition-transform duration-300">🧺🐻</div>
-              <p id="status-flavor-text" class="text-[11px] text-slate-600 font-medium mt-0.5">Jaga balonnya jangan sampai habis ya!</p>
-            </div>
-          </div>
+      <div id="resultBanner" class="banner-result hidden"></div>
 
-          <!-- Kotak Petunjuk (Clue) -->
-          <div class="bg-amber-50 border border-amber-200 rounded-2xl px-3.5 py-2.5 text-left flex items-start gap-2.5">
-            <span class="text-lg leading-none mt-0.5">💡</span>
-            <div>
-              <div class="text-[10px] font-bold uppercase tracking-wider text-amber-700">Petunjuk Hewan:</div>
-              <p id="word-hint-text" class="text-xs sm:text-sm font-semibold text-slate-800 leading-snug">...</p>
-            </div>
-          </div>
+      <div class="word-slots" id="wordSlots"></div>
 
-          <!-- Kotak Huruf Kata yang Ditebak -->
-          <div id="word-slots-container" class="flex flex-wrap justify-center gap-1.5 sm:gap-2 py-2">
-            <!-- Slot huruf di-render JS -->
-          </div>
-
-          <!-- Pesan Status Pembuat Soal -->
-          <div id="setter-notice" class="hidden text-xs font-semibold text-purple-700 bg-purple-50 border border-purple-200 rounded-xl p-2.5">
-            🤫 Kamu yang membuat soal ini! Semangati keluarga yang sedang menebak ya.
-          </div>
-
-          <!-- Panel Hasil Ronde (Menang / Habis Balon) -->
-          <div id="round-result-box" class="hidden p-4 rounded-2xl space-y-3">
-            <div id="result-emoji" class="text-4xl">🎉</div>
-            <h3 id="result-title" class="font-display text-xl font-bold">Hebat Sekali!</h3>
-            <p id="result-desc" class="text-xs sm:text-sm font-medium"></p>
-            <button type="button" id="btn-next-round" class="w-full py-3 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-sm shadow-md transition cursor-pointer">
-              Main Ronde Berikutnya 🔄
-            </button>
-          </div>
-
-        </div>
-
-        <!-- Keyboard Virtual A-Z Besar Ramah Sentuhan -->
-        <div id="keyboard-panel" class="bg-white/95 backdrop-blur-md rounded-3xl p-3 shadow-md border border-white">
-          <div id="keyboard-grid" class="grid grid-cols-7 gap-1.5 sm:gap-2">
-            <!-- Tombol A-Z di-render JS -->
-          </div>
-        </div>
-
-        <!-- Reaksi Emoji Cepat Keluarga -->
-        <div class="bg-white/90 backdrop-blur-md rounded-2xl p-2.5 shadow-sm border border-white flex items-center justify-between gap-1.5">
-          <div class="grid grid-cols-4 gap-1.5 w-full">
-            <button type="button" data-reaction="👏 Hebat!" class="reaction-btn py-2.5 px-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 active:scale-95 text-[11px] sm:text-xs font-bold text-amber-900 border border-amber-200 transition cursor-pointer">
-              👏 Hebat!
-            </button>
-            <button type="button" data-reaction="❤️ Semangat!" class="reaction-btn py-2.5 px-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 active:scale-95 text-[11px] sm:text-xs font-bold text-rose-900 border border-rose-200 transition cursor-pointer">
-              ❤️ Semangat!
-            </button>
-            <button type="button" data-reaction="😂 Kocak!" class="reaction-btn py-2.5 px-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 active:scale-95 text-[11px] sm:text-xs font-bold text-emerald-900 border border-emerald-200 transition cursor-pointer">
-              😂 Kocak!
-            </button>
-            <button type="button" data-reaction="🎉 Hore!" class="reaction-btn py-2.5 px-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 active:scale-95 text-[11px] sm:text-xs font-bold text-sky-900 border border-sky-200 transition cursor-pointer">
-              🎉 Hore!
-            </button>
-          </div>
-        </div>
-
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button type="button" id="btnNextAuto" class="btn btn-blue btn-sm" style="flex:1;">🎲 Hewan Acak Baru</button>
+        <button type="button" id="btnToggleCustom" class="btn btn-amber btn-sm" style="flex:1;">✍️ Buat Kata Sendiri</button>
       </div>
 
-    </section>
+      <div id="customWordBox" class="custom-modal hidden">
+        <input type="text" id="customWordInput" placeholder="Nama hewan rahasia (contoh: KOMODO)" maxlength="18" style="text-transform:uppercase;" />
+        <input type="text" id="customClueInput" placeholder="Petunjuk (contoh: Kadal raksasa dari NTT)" maxlength="60" />
+        <button type="button" id="btnSendCustom" class="btn btn-blue" style="margin-top:8px;">Kirim ke Keluarga</button>
+      </div>
 
-  </main>
+      <div class="keyboard" id="keyboard"></div>
 
-  <!-- Footer -->
-  <footer class="w-full max-w-lg text-center py-2 mt-2">
-    <p class="text-[11px] text-slate-500">Terhubung langsung antar perangkat keluarga • Tanpa perlu daftar akun 💛</p>
-  </footer>
+      <div class="reactions">
+        <button type="button" class="react-btn" data-react="👏 Hebat!">👏 Hebat!</button>
+        <button type="button" class="react-btn" data-react="❤️ Semangat!">❤️ Semangat!</button>
+        <button type="button" class="react-btn" data-react="😂 Lucu!">😂 Lucu!</button>
+        <button type="button" class="react-btn" data-react="🤔 Hmmm...">🤔 Hmmm...</button>
+      </div>
+    </div>
+  </div>
 
   <script>
-    (function () {
-      "use strict";
+    const ANIMALS = [
+      { word: "GAJAH", clue: "Hewan darat terbesar dengan belalai panjang dan telinga lebar." },
+      { word: "JERAPAH", clue: "Hewan berleher sangat panjang yang suka makan daun di pohon tinggi." },
+      { word: "PINGUIN", clue: "Burung yang tidak bisa terbang, memakai baju hitam putih, dan suka tempat dingin." },
+      { word: "KANGURU", clue: "Hewan dari Australia yang melompat-lompat dan punya kantong di perutnya." },
+      { word: "KOMODO", clue: "Kadal raksasa asli Indonesia yang tinggal di Nusa Tenggara Timur." },
+      { word: "LUMBA LUMBA", clue: "Mamalia laut yang sangat pintar, ramah, dan suka melompat di ombak." },
+      { word: "HARIMAU", clue: "Kucing besar berbulu oranye dengan loreng hitam yang gagah." },
+      { word: "BUNGLON", clue: "Hewan yang bisa mengubah warna kulitnya sesuai tempat ia menempel." },
+      { word: "KURA KURA", clue: "Hewan berjalan lambat yang membawa rumah tempurung di punggungnya." },
+      { word: "KELELAWAR", clue: "Satu-satunya mamalia yang bisa terbang dan aktif mencari makan di malam hari." },
+      { word: "ORANGUTAN", clue: "Kera besar berbulu cokelat kemerahan yang tinggal di hutan Kalimantan dan Sumatra." },
+      { word: "CENDRAWASIH", clue: "Burung surga dari Papua yang terkenal karena bulunya sangat indah." },
+      { word: "LANDAK", clue: "Hewan kecil yang seluruh punggungnya dipenuhi duri tajam untuk melindungi diri." },
+      { word: "GURITA", clue: "Hewan laut bertubuh lunak yang punya delapan lengan dan bisa menyemprotkan tinta." },
+      { word: "BEBEK", clue: "Unggas berparuh pipih yang suka berenang dan bersuara kwek-kwek." },
+      { word: "ZEBRA", clue: "Hewan mirip kuda yang seluruh tubuhnya belang hitam dan putih." },
+      { word: "BUAYA", clue: "Reptil besar bermoncong panjang yang hidup di sungai dan rawa." },
+      { word: "KUPU KUPU", clue: "Serangga bersayap indah berwarna-warni yang dulunya adalah seekor ulat." },
+      { word: "BADAK", clue: "Hewan bertubuh besar dan berkulit tebal yang punya cula di atas hidungnya." },
+      { word: "TUPAI", clue: "Hewan kecil berekor lebat yang lincah melompat dari dahan ke dahan." },
+      { word: "FLAMINGO", clue: "Burung berkaki jenjang dengan bulu berwarna merah muda yang suka berdiri satu kaki." },
+      { word: "PAUS BIRU", clue: "Hewan terbesar di dunia yang hidup di lautan luas." },
+      { word: "SEMUT", clue: "Serangga kecil yang sangat rajin bekerja sama dan suka makanan manis." },
+      { word: "BURUNG HANTU", clue: "Burung bermata bulat besar yang bisa memutar kepalanya dan berburu di malam hari." },
+      { word: "KOALA", clue: "Hewan berbulu abu-abu yang suka tidur di pohon ekaliptus." }
+    ];
 
-      // =========================================================================
-      // 1. BANK SOAL 44 HEWAN INDONESIA & DUNIA (Ramah Anak Usia 8 Tahun)
-      // =========================================================================
-      const ANIMAL_BANK = [
-        { word: "JERAPAH", hint: "Hewan tertinggi di dunia dengan leher super panjang dan lidah berwarna ungu." },
-        { word: "PINGUIN", hint: "Burung berjas hitam-putih yang tidak bisa terbang tapi jago berenang di es." },
-        { word: "KOMODO", hint: "Kadal raksasa purba yang hanya hidup di pulau-pulau di Nusa Tenggara." },
-        { word: "TRENGGILING", hint: "Hewan bersisik keras yang bisa menggulung tubuhnya seperti bola saat takut." },
-        { word: "LUMBA LUMBA", hint: "Mamalia laut yang cerdas, suka melompat, dan bersuara klik-klik." },
-        { word: "CENDRAWASIH", hint: "Burung cantik dari Papua yang dijuluki burung surga." },
-        { word: "ORANGUTAN", hint: "Kera besar berbulu cokelat kemerahan asli hutan Kalimantan & Sumatra." },
-        { word: "BUNGLON", hint: "Kadal unik yang bisa mengubah warna kulitnya sesuai tempat ia hinggap." },
-        { word: "KANGURU", hint: "Hewan pelompat dari Australia yang punya kantong di perut untuk bayinya." },
-        { word: "LANDAK", hint: "Hewan mungil yang punggungnya penuh duri tajam untuk melindungi diri." },
-        { word: "GURITA", hint: "Hewan laut bertubuh lunak yang punya delapan lengan dan tiga jantung." },
-        { word: "KEPITING", hint: "Hewan bercangkang keras yang berjalan menyamping dan punya dua capit." },
-        { word: "CAPUNG", hint: "Serangga bermata besar dengan empat sayap bening yang suka terbang di dekat air." },
-        { word: "KUNANG KUNANG", hint: "Serangga malam kecil yang bagian ekornya bisa menyala berkelap-kelip." },
-        { word: "KELELAWAR", hint: "Satu-satunya mamalia yang bisa terbang dan tidur menggantung terbalik." },
-        { word: "TUPAI", hint: "Hewan lincah berekor lebat yang suka melompat antar dahan mencari kacang." },
-        { word: "BERUANG", hint: "Hewan besar berbulu tebal yang suka makan madu dan ikan di sungai." },
-        { word: "HARIMAU", hint: "Kucing besar loreng oranye-hitam yang jago berenang dan mengaum keras." },
-        { word: "GAJAH", hint: "Hewan darat terbesar dengan belalai panjang dan telinga lebar." },
-        { word: "ZEBRA", hint: "Saudara kuda dari Afrika yang bulunya bermotif garis-garis hitam dan putih." },
-        { word: "KUDA NIL", hint: "Hewan besar yang suka berendam di sungai Afrika dan mulutnya sangat lebar." },
-        { word: "BADAK", hint: "Hewan berbadan kekar dengan satu atau dua cula di atas hidungnya." },
-        { word: "BUAYA", hint: "Reptil besar bergigi tajam yang berjemur di tepi sungai dengan mulut terbuka." },
-        { word: "PENYU", hint: "Kura-kura laut yang berenang jauh dan bertelur di pasir pantai." },
-        { word: "HIU", hint: "Ikan pemburu besar di lautan dengan sirip punggung segitiga yang tajam." },
-        { word: "PAUS", hint: "Mamalia raksasa di lautan yang menyemburkan air dari lubang di atas kepalanya." },
-        { word: "UBUR UBUR", hint: "Hewan laut transparan seperti payung kenyal yang melayang mengikuti arus." },
-        { word: "BINTANG LAUT", hint: "Hewan laut berbentuk seperti bintang lima sudut yang menempel di karang." },
-        { word: "KUPU KUPU", hint: "Serangga bersayap warna-warni indah yang dulunya adalah seekor ulat." },
-        { word: "LEBAH", hint: "Serangga pekerja keras penghasil madu manis yang tinggal di sarang segi enam." },
-        { word: "SEMUT", hint: "Serangga kecil yang sangat kuat mengangkat beban dan selalu menyapa temannya." },
-        { word: "BELALANG", hint: "Serangga hijau yang punya kaki belakang kuat untuk melompat jauh." },
-        { word: "MERAK", hint: "Burung indah yang bisa membentangkan bulu ekornya seperti kipas raksasa bermata." },
-        { word: "BURUNG HANTU", hint: "Burung malam bermata bulat besar yang kepalanya bisa menoleh hampir berputar." },
-        { word: "FLAMINGO", hint: "Burung berkaki jenjang dengan bulu berwarna merah muda karena makan udang." },
-        { word: "KOALA", hint: "Hewan berbulu abu-abu yang suka tidur di pohon ekaliptus hampir seharian." },
-        { word: "PANDA", hint: "Beruang lucu hitam-putih dari Tiongkok yang makanan favoritnya bambu." },
-        { word: "RUBAH", hint: "Hewan cerdas mirip anjing kecil berbulu oranye dengan ekor sangat lebat." },
-        { word: "SERIGALA", hint: "Hewan liar yang hidup berkelompok dan suka melolong saat bulan purnama." },
-        { word: "RUSA", hint: "Hewan pelari cepat di hutan yang pejantannya punya tanduk bercabang indah." },
-        { word: "BEKANTAN", hint: "Monyet berhidung panjang dan besar yang pandai berenang di Kalimantan." },
-        { word: "ANOA", hint: "Kerbau kerdil endemik yang hanya bisa ditemukan di Pulau Sulawesi." },
-        { word: "JALAK BALI", hint: "Burung putih cantik dengan pelupuk mata biru cerah dari Pulau Dewata." },
-        { word: "KAKAKTUA", hint: "Burung pintar berjambul yang bisa menirukan suara manusia berbicara." }
-      ];
+    const BROKERS = [
+      "wss://broker.emqx.io:8084/mqtt",
+      "wss://broker.hivemq.com:8884/mqtt"
+    ];
 
-      const MAX_BALLOONS = 7;
-      const BALLOON_COLORS = ["🎈", "🟠", "🟡", "🟢", "🔵", "🟣", "🩷"];
-      const PEER_PREFIX = "thk-keluarga-2026-";
+    let client = null;
+    let roomCode = "";
+    let isSolo = false;
+    let myId = "p_" + Math.random().toString(36).substring(2, 8);
+    let myRole = "Ayah";
+    let myEmoji = "👨";
+    let myName = "Ayah";
 
-      // Konfigurasi STUN + OpenRelay TURN lengkap agar tembus beda jaringan/operator seluler
-      const PEER_CONFIG = {
-        debug: 1,
-        config: {
-          iceServers: [
-            { urls: "stun:stun.l.google.com:19302" },
-            { urls: "stun:stun1.l.google.com:19302" },
-            {
-              urls: "turn:openrelay.metered.ca:80",
-              username: "openrelayproject",
-              credential: "openrelayproject"
-            },
-            {
-              urls: "turn:openrelay.metered.ca:443",
-              username: "openrelayproject",
-              credential: "openrelayproject"
-            },
-            {
-              urls: "turn:openrelay.metered.ca:443?transport=tcp",
-              username: "openrelayproject",
-              credential: "openrelayproject"
-            }
-          ],
-          iceCandidatePoolSize: 10
-        }
-      };
+    let gameState = {
+      word: "GAJAH",
+      clue: "Hewan darat terbesar dengan belalai panjang dan telinga lebar.",
+      guessed: [],
+      maxLives: 7,
+      score: 0,
+      players: {}
+    };
 
-      // =========================================================================
-      // 2. STATE APLIKASI & VARIABEL KONEKSI
-      // =========================================================================
-      let selectedAvatar = "👨";
-      let selectedColor = "sky";
-      const myPlayerId = "p_" + Math.random().toString(36).substring(2, 9);
-      let myPlayerName = "👨 Ayah";
+    const $ = (id) => document.getElementById(id);
 
-      let mode = "none"; // "host" | "client" | "solo"
-      let peer = null;
-      let hostConn = null;
-      let clientConns = [];
-      let roomCode = "";
-      let selectedGuessMode = "turn"; // "turn" | "free"
+    function showStatus(msg, type = "") {
+      const box = $("lobbyStatus");
+      box.textContent = msg;
+      box.className = "status-box show " + type;
+    }
 
-      let keepAliveTimer = null;
-      let isIntentionalLeave = false;
-      let joinAttemptCount = 0;
-      const MAX_JOIN_ATTEMPTS = 3;
+    function showToast(text) {
+      const existing = document.querySelector(".floating-toast");
+      if (existing) existing.remove();
+      const div = document.createElement("div");
+      div.className = "floating-toast";
+      div.textContent = text;
+      document.body.appendChild(div);
+      setTimeout(() => div.remove(), 2600);
+    }
 
-      let gameState = {
-        status: "setup",
-        guessMode: "turn",
-        players: [],
-        word: "",
-        hint: "",
-        setterId: null,
-        guessedLetters: [],
-        wrongCount: 0,
-        turnIndex: 0
-      };
+    // Role buttons
+    document.querySelectorAll(".role-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".role-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        myRole = btn.dataset.role;
+        myEmoji = btn.dataset.emoji;
+        $("playerNameInput").value = myRole;
+      });
+    });
 
-      // =========================================================================
-      // 3. EFEK SUARA (WEB AUDIO API)
-      // =========================================================================
-      let soundEnabled = true;
-      let audioCtx = null;
+    function generateRoomCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "";
+      for (let i = 0; i < 5; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return code;
+    }
 
-      function getAudioCtx() {
-        if (!audioCtx) {
-          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-          if (AudioContextClass) {
-            audioCtx = new AudioContextClass();
-          }
-        }
-        if (audioCtx && audioCtx.state === "suspended") {
-          audioCtx.resume().catch(() => {});
-        }
-        return audioCtx;
+    function getRandomAnimal(excludeWord) {
+      const pool = ANIMALS.filter((a) => a.word !== excludeWord);
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function connectMQTT(code, isCreator, brokerIndex = 0) {
+      myName = $("playerNameInput").value.trim() || myRole;
+      roomCode = code;
+      isSolo = false;
+
+      if (client) {
+        try { client.end(true); } catch (e) {}
       }
 
-      function playSound(type) {
-        if (!soundEnabled) return;
-        try {
-          const ctx = getAudioCtx();
-          if (!ctx) return;
-          const now = ctx.currentTime;
+      const brokerUrl = BROKERS[brokerIndex];
+      showStatus("Menghubungkan ke jaringan keluarga (" + (brokerIndex + 1) + "/" + BROKERS.length + ")...");
 
-          if (type === "correct") {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = "triangle";
-            osc.frequency.setValueAtTime(523.25, now);
-            osc.frequency.setValueAtTime(659.25, now + 0.09);
-            gain.gain.setValueAtTime(0.18, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(now);
-            osc.stop(now + 0.28);
-          } else if (type === "wrong") {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = "sine";
-            osc.frequency.setValueAtTime(340, now);
-            osc.frequency.exponentialRampToValueAtTime(130, now + 0.26);
-            gain.gain.setValueAtTime(0.2, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(now);
-            osc.stop(now + 0.28);
-          } else if (type === "win") {
-            const notes = [523.25, 659.25, 783.99, 1046.50];
-            notes.forEach((freq, idx) => {
-              const osc = ctx.createOscillator();
-              const gain = ctx.createGain();
-              osc.type = "triangle";
-              osc.frequency.setValueAtTime(freq, now + idx * 0.1);
-              gain.gain.setValueAtTime(0.18, now + idx * 0.1);
-              gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.1 + 0.32);
-              osc.connect(gain);
-              gain.connect(ctx.destination);
-              osc.start(now + idx * 0.1);
-              osc.stop(now + idx * 0.1 + 0.32);
-            });
-          } else if (type === "pop") {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = "sine";
-            osc.frequency.setValueAtTime(620, now);
-            osc.frequency.exponentialRampToValueAtTime(880, now + 0.07);
-            gain.gain.setValueAtTime(0.1, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(now);
-            osc.stop(now + 0.08);
-          }
-        } catch (e) {
-          // Abaikan error audio jika diblokir
-        }
-      }
-
-      function toggleSound() {
-        soundEnabled = !soundEnabled;
-        const btn = document.getElementById("btn-sound");
-        if (btn) btn.textContent = soundEnabled ? "🔊" : "🔇";
-        if (soundEnabled) playSound("pop");
-      }
-
-      // =========================================================================
-      // 4. UI HELPERS & TOAST
-      // =========================================================================
-      function showToast(msg, type = "info") {
-        const container = document.getElementById("toast-container");
-        if (!container) return;
-        const el = document.createElement("div");
-        const colors = {
-          info: "bg-slate-800 text-white",
-          success: "bg-emerald-600 text-white",
-          warning: "bg-amber-500 text-white",
-          error: "bg-rose-600 text-white"
-        };
-        el.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-2xl shadow-lg text-xs sm:text-sm font-semibold text-center transition-all duration-300 transform translate-y-0 opacity-100`;
-        el.textContent = msg;
-        container.appendChild(el);
-        setTimeout(() => {
-          el.classList.add("opacity-0", "-translate-y-2");
-          setTimeout(() => el.remove(), 300);
-        }, 3200);
-      }
-
-      function setLobbyStatus(msg, isError = false) {
-        const box = document.getElementById("lobby-status-box");
-        const text = document.getElementById("lobby-status-text");
-        if (!box || !text) return;
-
-        if (!msg) {
-          box.classList.add("hidden");
-          return;
-        }
-        box.classList.remove("hidden");
-        if (isError) {
-          box.className = "p-3 rounded-2xl bg-rose-50 border border-rose-200 text-center";
-          text.className = "text-xs font-bold text-rose-700";
-        } else {
-          box.className = "p-3 rounded-2xl bg-sky-50 border border-sky-200 text-center";
-          text.className = "text-xs font-bold text-sky-800 animate-pulse";
-        }
-        text.textContent = msg;
-      }
-
-      function switchView(viewName) {
-        const lobby = document.getElementById("view-lobby");
-        const game = document.getElementById("view-game");
-        const btnLeave = document.getElementById("btn-leave");
-
-        if (lobby) lobby.classList.add("hidden");
-        if (game) game.classList.add("hidden");
-
-        const target = document.getElementById(viewName);
-        if (target) target.classList.remove("hidden");
-
-        if (btnLeave) {
-          if (viewName === "view-game") {
-            btnLeave.classList.remove("hidden");
-          } else {
-            btnLeave.classList.add("hidden");
-          }
-        }
-      }
-
-      function selectRole(roleName, avatar, color) {
-        selectedAvatar = avatar;
-        selectedColor = color;
-        const nameInput = document.getElementById("input-player-name");
-        if (nameInput) nameInput.value = roleName;
-
-        document.querySelectorAll(".role-card").forEach(card => {
-          card.className = "role-card py-2.5 px-2 rounded-2xl border-2 border-slate-200 bg-slate-50 text-slate-700 font-bold text-sm flex flex-col items-center gap-0.5 transition cursor-pointer";
-        });
-
-        const activeBtn = document.getElementById(`role-btn-${roleName.toLowerCase()}`);
-        if (activeBtn) {
-          const colorMap = {
-            sky: "border-sky-500 bg-sky-50 text-sky-900",
-            pink: "border-pink-500 bg-pink-50 text-pink-900",
-            amber: "border-amber-500 bg-amber-50 text-amber-900"
-          };
-          activeBtn.className = `role-card py-2.5 px-2 rounded-2xl border-2 ${colorMap[color] || colorMap.sky} font-bold text-sm flex flex-col items-center gap-0.5 shadow-sm transition cursor-pointer`;
-        }
-        playSound("pop");
-      }
-
-      function getFormattedPlayerName() {
-        const input = document.getElementById("input-player-name");
-        const raw = input ? input.value.trim() : "";
-        const baseName = raw || "Pemain";
-        return `${selectedAvatar} ${baseName}`;
-      }
-
-      function copyCodeOnly() {
-        if (!roomCode) return;
-        copyTextToClipboard(roomCode);
-        playSound("pop");
-        showToast(`Kode "${roomCode}" disalin! Kirim ke WhatsApp keluarga.`, "success");
-      }
-
-      function copyInviteLink() {
-        if (!roomCode) return;
-        let shareText = `Ayo main Tebak Hewan Seru bareng!\nKode Ruang: ${roomCode}`;
-        try {
-          if (window.location.protocol.startsWith("http")) {
-            const url = new URL(window.location.href);
-            url.searchParams.set("room", roomCode);
-            shareText = `Ayo main Tebak Hewan Seru bareng!\nKlik tautan: ${url.toString()}\nAtau masukkan Kode Ruang: ${roomCode}`;
-          }
-        } catch (e) {}
-        copyTextToClipboard(shareText);
-        playSound("pop");
-        showToast("Undangan & Kode Ruang disalin! Tempel di WhatsApp.", "success");
-      }
-
-      function copyTextToClipboard(text) {
-        const temp = document.createElement("textarea");
-        temp.value = text;
-        document.body.appendChild(temp);
-        temp.select();
-        try {
-          document.execCommand("copy");
-        } catch (e) {}
-        document.body.removeChild(temp);
-      }
-
-      // =========================================================================
-      // 5. KONEKSI PEERJS (BUAT RUANG, GABUNG RUANG, KEEP-ALIVE, SOLO MODE)
-      // =========================================================================
-      function generateRoomCode() {
-        const words = ["SINGA", "PANDA", "ELANG", "KOALA", "ZEBRA", "PENYU", "GAJAH", "BADAK", "TUPAI", "RUSA"];
-        const word = words[Math.floor(Math.random() * words.length)];
-        const num = Math.floor(10 + Math.random() * 89);
-        return `${word.slice(0, 4)}${num}`;
-      }
-
-      function resetLobbyButtons() {
-        const btnCreate = document.getElementById("btn-create-room");
-        const btnJoin = document.getElementById("btn-join-room");
-        if (btnCreate) {
-          btnCreate.disabled = false;
-          btnCreate.textContent = "Buat Ruang";
-        }
-        if (btnJoin) {
-          btnJoin.disabled = false;
-          btnJoin.textContent = "Masuk Ruang";
-        }
-      }
-
-      function startKeepAlive() {
-        stopKeepAlive();
-        keepAliveTimer = setInterval(() => {
-          if (!peer || isIntentionalLeave) return;
-
-          if (peer.disconnected && !peer.destroyed) {
-            try {
-              peer.reconnect();
-            } catch (e) {}
-          }
-
-          if (mode === "host") {
-            clientConns.forEach(c => {
-              if (c && c.open) {
-                try { c.send({ type: "PING", ts: Date.now() }); } catch (e) {}
-              }
-            });
-          } else if (mode === "client" && hostConn && hostConn.open) {
-            try { hostConn.send({ type: "PING", ts: Date.now() }); } catch (e) {}
-          }
-        }, 5000);
-      }
-
-      function stopKeepAlive() {
-        if (keepAliveTimer) {
-          clearInterval(keepAliveTimer);
-          keepAliveTimer = null;
-        }
-      }
-
-      // Pulihkan koneksi otomatis saat pengguna kembali dari aplikasi WhatsApp ke browser
-      document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible" && peer && !isIntentionalLeave) {
-          if (peer.disconnected && !peer.destroyed) {
-            try {
-              peer.reconnect();
-              showToast("Menyambungkan kembali ruang bermain...", "info");
-            } catch (e) {}
-          }
-        }
+      client = mqtt.connect(brokerUrl, {
+        clientId: "keluarga_" + myId + "_" + Date.now(),
+        connectTimeout: 8000,
+        reconnectPeriod: 3000
       });
 
-      // MODE HOST: Membuat ruang permainan
-      function createRoom() {
-        if (typeof Peer === "undefined") {
-          setLobbyStatus("Gagal memuat modul jaringan. Pastikan internet aktif lalu muat ulang halaman.", true);
-          return showToast("Modul jaringan belum siap, cek internetmu ya.", "error");
+      const baseTopic = "keluarga_tebak_hewan_id_2026/" + roomCode;
+      const stateTopic = baseTopic + "/state";
+      const actionTopic = baseTopic + "/action";
+
+      let connected = false;
+
+      const fallbackTimer = setTimeout(() => {
+        if (!connected && brokerIndex + 1 < BROKERS.length) {
+          connectMQTT(code, isCreator, brokerIndex + 1);
+        } else if (!connected) {
+          showStatus("Gagal terhubung ke internet. Periksa koneksi datamu lalu coba lagi.", "error");
+          $("btnCreateRoom").disabled = false;
+          $("btnJoinRoom").disabled = false;
         }
+      }, 8500);
 
-        isIntentionalLeave = false;
-        const btnCreate = document.getElementById("btn-create-room");
-        if (btnCreate) {
-          btnCreate.disabled = true;
-          btnCreate.textContent = "Menyiapkan...";
-        }
+      client.on("connect", () => {
+        connected = true;
+        clearTimeout(fallbackTimer);
+        $("connBadge").textContent = "Online";
+        $("connBadge").classList.add("online");
 
-        myPlayerName = getFormattedPlayerName();
-        roomCode = generateRoomCode();
-        const peerId = PEER_PREFIX + roomCode;
-
-        setLobbyStatus("Menyiapkan server ruang & membuat kode...");
-
-        if (peer) {
-          try { peer.destroy(); } catch (e) {}
-        }
-
-        let isOpened = false;
-        // Timeout 15 detik jika jaringan memblokir PeerJS
-        const openTimeout = setTimeout(() => {
-          if (!isOpened && !isIntentionalLeave) {
-            resetLobbyButtons();
-            if (peer) {
-              try { peer.destroy(); } catch (e) {}
-            }
-            setLobbyStatus("Waktu habis (15 detik). Jaringan mungkin membatasi koneksi P2P. Coba ganti jaringan atau gunakan Mode 1 HP.", true);
-            showToast("Server tidak merespons dalam 15 detik.", "error");
+        client.subscribe([stateTopic, actionTopic], (err) => {
+          if (err) {
+            showStatus("Gagal masuk ke ruang: " + err.message, "error");
+            return;
           }
-        }, 15000);
 
-        try {
-          peer = new Peer(peerId, PEER_CONFIG);
-        } catch (err) {
-          clearTimeout(openTimeout);
-          resetLobbyButtons();
-          setLobbyStatus("Terjadi kesalahan saat memulai koneksi.", true);
-          return;
-        }
-
-        peer.on("open", () => {
-          isOpened = true;
-          clearTimeout(openTimeout);
-          mode = "host";
-          resetLobbyButtons();
-          setLobbyStatus(null);
-
-          gameState = {
-            status: "setup",
-            guessMode: selectedGuessMode,
-            players: [{
-              id: myPlayerId,
-              name: myPlayerName,
-              avatar: selectedAvatar,
-              color: selectedColor,
-              score: 0
-            }],
-            word: "",
-            hint: "",
-            setterId: null,
-            guessedLetters: [],
-            wrongCount: 0,
-            turnIndex: 0
-          };
-
-          document.getElementById("display-room-code").textContent = roomCode;
-          document.getElementById("room-info-header").classList.remove("hidden");
-          switchView("view-game");
-          renderGame(null, gameState);
-          startKeepAlive();
-          playSound("correct");
-          showToast(`Ruang ${roomCode} siap! Kirim kode ke keluarga.`, "success");
-        });
-
-        peer.on("disconnected", () => {
-          if (!isIntentionalLeave && peer && !peer.destroyed) {
-            setTimeout(() => {
-              if (peer && peer.disconnected && !peer.destroyed) {
-                try { peer.reconnect(); } catch (e) {}
+          if (isCreator) {
+            const first = getRandomAnimal("");
+            gameState = {
+              word: first.word,
+              clue: first.clue,
+              guessed: [],
+              maxLives: 7,
+              score: 0,
+              players: {
+                [myId]: { name: myName, emoji: myEmoji }
               }
-            }, 1000);
-          }
-        });
-
-        peer.on("connection", (conn) => {
-          conn.on("open", () => {
-            if (gameState.players.length >= 3) {
-              conn.send({ type: "ROOM_FULL" });
-              setTimeout(() => conn.close(), 500);
-              return;
-            }
-            clientConns.push(conn);
-          });
-
-          conn.on("data", (msg) => {
-            if (msg && msg.type === "PING") {
-              try { conn.send({ type: "PONG", ts: Date.now() }); } catch (e) {}
-              return;
-            }
-            handleHostIncomingMessage(conn, msg);
-          });
-
-          conn.on("close", () => {
-            clientConns = clientConns.filter(c => c !== conn);
-            if (conn.playerId) {
-              const leftPlayer = gameState.players.find(p => p.id === conn.playerId);
-              gameState.players = gameState.players.filter(p => p.id !== conn.playerId);
-              if (gameState.turnIndex >= gameState.players.length) {
-                gameState.turnIndex = 0;
-              }
-              if (leftPlayer) {
-                showToast(`${leftPlayer.name} keluar dari ruang.`, "info");
-              }
-              broadcastState();
-            }
-          });
-        });
-
-        peer.on("error", (err) => {
-          clearTimeout(openTimeout);
-          console.error("Peer Host Error:", err);
-          if (err.type === "unavailable-id") {
-            createRoom();
-          } else if (err.type === "network" || err.type === "disconnected") {
-            if (!isIntentionalLeave && peer && !peer.destroyed) {
-              try { peer.reconnect(); } catch (e) {}
-            }
+            };
+            publishState();
+            enterGameScreen();
           } else {
-            resetLobbyButtons();
-            setLobbyStatus("Gagal membuat ruang online. Cek koneksi internetmu ya.", true);
-            showToast("Gagal membuat ruang online.", "error");
-          }
-        });
-      }
-
-      // MODE CLIENT: Bergabung ke ruang milik Host dengan 3x Auto-Retry
-      function joinRoom() {
-        if (typeof Peer === "undefined") {
-          setLobbyStatus("Modul jaringan belum siap. Pastikan internet aktif lalu muat ulang.", true);
-          return showToast("Modul jaringan belum siap, cek internetmu ya.", "error");
-        }
-
-        const codeInput = document.getElementById("input-room-code");
-        const rawCode = codeInput ? codeInput.value.trim().toUpperCase() : "";
-        if (!rawCode || rawCode.length < 4) {
-          return showToast("Masukkan kode ruang dari HP keluarga dulu ya!", "warning");
-        }
-
-        isIntentionalLeave = false;
-        joinAttemptCount = 0;
-        myPlayerName = getFormattedPlayerName();
-        roomCode = rawCode;
-
-        attemptJoinConnection();
-      }
-
-      function attemptJoinConnection() {
-        if (isIntentionalLeave) return;
-
-        joinAttemptCount += 1;
-        const btnJoin = document.getElementById("btn-join-room");
-        if (btnJoin) {
-          btnJoin.disabled = true;
-          btnJoin.textContent = `Menghubungkan (${joinAttemptCount}/${MAX_JOIN_ATTEMPTS})...`;
-        }
-        setLobbyStatus(`Menghubungkan ke ruang "${roomCode}" (${joinAttemptCount}/${MAX_JOIN_ATTEMPTS})...`);
-
-        const targetPeerId = PEER_PREFIX + roomCode;
-
-        if (peer) {
-          try { peer.destroy(); } catch (e) {}
-        }
-
-        let connectedSuccessfully = false;
-        let attemptTimeout = null;
-
-        const handleAttemptFailure = (reasonMsg) => {
-          if (connectedSuccessfully || isIntentionalLeave) return;
-          if (attemptTimeout) clearTimeout(attemptTimeout);
-
-          if (joinAttemptCount < MAX_JOIN_ATTEMPTS) {
-            setLobbyStatus(`Mencoba menghubungkan ulang (${joinAttemptCount + 1}/${MAX_JOIN_ATTEMPTS})...`);
-            setTimeout(() => {
-              attemptJoinConnection();
-            }, 1500);
-          } else {
-            resetLobbyButtons();
-            if (peer) {
-              try { peer.destroy(); } catch (e) {}
-            }
-            const finalErr = reasonMsg || `Ruang "${roomCode}" tidak merespons setelah ${MAX_JOIN_ATTEMPTS}x percobaan. Pastikan kode benar & pembuat ruang masih membuka layarnya.`;
-            setLobbyStatus(finalErr, true);
-            showToast(finalErr, "error");
-          }
-        };
-
-        try {
-          peer = new Peer(PEER_CONFIG);
-        } catch (e) {
-          handleAttemptFailure("Gagal menginisialisasi koneksi ke ruang.");
-          return;
-        }
-
-        // Timeout 5 detik per percobaan (total maksimal ~15 detik untuk 3x percobaan)
-        attemptTimeout = setTimeout(() => {
-          if (!connectedSuccessfully) {
-            handleAttemptFailure();
-          }
-        }, 5000);
-
-        peer.on("open", () => {
-          hostConn = peer.connect(targetPeerId, { reliable: true });
-
-          hostConn.on("open", () => {
-            connectedSuccessfully = true;
-            if (attemptTimeout) clearTimeout(attemptTimeout);
-            mode = "client";
-            resetLobbyButtons();
-            setLobbyStatus(null);
-            startKeepAlive();
-
-            hostConn.send({
+            // Announce join
+            client.publish(actionTopic, JSON.stringify({
               type: "JOIN",
-              player: {
-                id: myPlayerId,
-                name: myPlayerName,
-                avatar: selectedAvatar,
-                color: selectedColor,
-                score: 0
-              }
-            });
-          });
-
-          hostConn.on("data", (msg) => {
-            if (!msg || msg.type === "PONG" || msg.type === "PING") return;
-
-            if (msg.type === "ROOM_FULL") {
-              isIntentionalLeave = true;
-              showToast("Maaf, ruang ini sudah penuh (maksimal 3 pemain).", "warning");
-              leaveRoom();
-            } else if (msg.type === "STATE_UPDATE") {
-              const prev = JSON.parse(JSON.stringify(gameState));
-              gameState = msg.state;
-              document.getElementById("display-room-code").textContent = roomCode;
-              document.getElementById("room-info-header").classList.remove("hidden");
-              switchView("view-game");
-              renderGame(prev, gameState);
-            } else if (msg.type === "REACTION") {
-              triggerReactionBubble(msg.sender, msg.text);
-            }
-          });
-
-          hostConn.on("close", () => {
-            if (!isIntentionalLeave) {
-              showToast("Koneksi dengan pembuat ruang terputus.", "warning");
-              leaveRoom();
-            }
-          });
-
-          hostConn.on("error", () => {
-            if (!connectedSuccessfully) {
-              handleAttemptFailure();
-            }
-          });
-        });
-
-        peer.on("disconnected", () => {
-          if (!isIntentionalLeave && peer && !peer.destroyed) {
-            try { peer.reconnect(); } catch (e) {}
+              playerId: myId,
+              name: myName,
+              emoji: myEmoji
+            }));
+            enterGameScreen();
           }
         });
+      });
 
-        peer.on("error", (err) => {
-          console.error("Peer Client Error:", err);
-          if (!connectedSuccessfully) {
-            handleAttemptFailure(`Ruang "${roomCode}" tidak ditemukan. Periksa kembali kodenya.`);
-          }
-        });
-      }
-
-      // MODE SOLO / 1 HP LOKAL (Selalu siap digunakan tanpa jaringan)
-      function startSoloMode() {
-        isIntentionalLeave = true;
-        stopKeepAlive();
-        setLobbyStatus(null);
-        mode = "solo";
-        myPlayerName = getFormattedPlayerName();
-
-        gameState = {
-          status: "setup",
-          guessMode: "free",
-          players: [{
-            id: myPlayerId,
-            name: myPlayerName,
-            avatar: selectedAvatar,
-            color: selectedColor,
-            score: 0
-          }],
-          word: "",
-          hint: "",
-          setterId: null,
-          guessedLetters: [],
-          wrongCount: 0,
-          turnIndex: 0
-        };
-
-        document.getElementById("room-info-header").classList.add("hidden");
-        switchView("view-game");
-        renderGame(null, gameState);
-        playSound("correct");
-        showToast("Mode 1 HP siap! Bisa dimainkan bergantian.", "success");
-      }
-
-      function leaveRoom() {
-        isIntentionalLeave = true;
-        stopKeepAlive();
-        if (peer) {
-          try { peer.destroy(); } catch (e) {}
-          peer = null;
-        }
-        hostConn = null;
-        clientConns = [];
-        mode = "none";
-        roomCode = "";
-        resetLobbyButtons();
-        setLobbyStatus(null);
-        switchView("view-lobby");
-      }
-
-      // =========================================================================
-      // 6. SINKRONISASI PESAN ANTAR PERANGKAT (HOST <-> CLIENT)
-      // =========================================================================
-      function broadcastState(prevState = null) {
-        if (mode === "host") {
-          clientConns.forEach(c => {
-            if (c && c.open) {
-              try {
-                c.send({ type: "STATE_UPDATE", state: gameState });
-              } catch (e) {}
-            }
-          });
-        }
-        renderGame(prevState, gameState);
-      }
-
-      function handleHostIncomingMessage(conn, msg) {
-        if (!msg || !msg.type) return;
-
-        if (msg.type === "JOIN") {
-          const newP = msg.player;
-          conn.playerId = newP.id;
-          const existingIdx = gameState.players.findIndex(p => p.id === newP.id);
-          if (existingIdx !== -1) {
-            gameState.players[existingIdx] = { ...gameState.players[existingIdx], ...newP };
-          } else if (gameState.players.length < 3) {
-            gameState.players.push(newP);
-          }
-          showToast(`${newP.name} bergabung ke ruang!`, "success");
-          broadcastState();
-        } else if (msg.type === "START_AUTO") {
-          executeStartAutoRound(msg.guessMode);
-        } else if (msg.type === "START_CUSTOM") {
-          executeStartCustomRound(msg.word, msg.hint, msg.setterId);
-        } else if (msg.type === "GUESS") {
-          executeGuessLetter(msg.letter, msg.playerId);
-        } else if (msg.type === "RESET_SETUP") {
-          executeResetSetup();
-        } else if (msg.type === "REACTION") {
-          triggerReactionBubble(msg.sender, msg.text);
-          clientConns.forEach(c => {
-            if (c !== conn && c.open) {
-              try {
-                c.send({ type: "REACTION", sender: msg.sender, text: msg.text });
-              } catch (e) {}
-            }
-          });
-        }
-      }
-
-      // =========================================================================
-      // 7. LOGIKA PERMAINAN (SETUP, TEBAK HURUF, SKOR, REAKSI)
-      // =========================================================================
-      function setGuessMode(m) {
-        selectedGuessMode = m;
-        const turnBtn = document.getElementById("mode-turn-btn");
-        const freeBtn = document.getElementById("mode-free-btn");
-        if (m === "turn") {
-          turnBtn.className = "px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold transition cursor-pointer";
-          freeBtn.className = "px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-bold transition cursor-pointer";
-        } else {
-          freeBtn.className = "px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold transition cursor-pointer";
-          turnBtn.className = "px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-bold transition cursor-pointer";
-        }
-        playSound("pop");
-      }
-
-      function normalizeWord(str) {
-        return str.toUpperCase().replace(/[^A-Z\s]/g, "").replace(/\s+/g, " ").trim();
-      }
-
-      function startAutoWordRound() {
-        if (mode === "client" && hostConn) {
-          hostConn.send({ type: "START_AUTO", guessMode: selectedGuessMode });
-        } else {
-          executeStartAutoRound(selectedGuessMode);
-        }
-      }
-
-      function executeStartAutoRound(gMode) {
-        const prev = JSON.parse(JSON.stringify(gameState));
-        const item = ANIMAL_BANK[Math.floor(Math.random() * ANIMAL_BANK.length)];
-        gameState.status = "playing";
-        gameState.guessMode = gMode || "turn";
-        gameState.word = normalizeWord(item.word);
-        gameState.hint = item.hint;
-        gameState.setterId = null;
-        gameState.guessedLetters = [];
-        gameState.wrongCount = 0;
-        gameState.turnIndex = 0;
-        broadcastState(prev);
-      }
-
-      function startCustomWordRound() {
-        const wordInput = document.getElementById("custom-word-input");
-        const hintInput = document.getElementById("custom-hint-input");
-        const rawWord = wordInput ? wordInput.value : "";
-        const rawHint = hintInput ? hintInput.value.trim() : "";
-
-        const cleanWord = normalizeWord(rawWord);
-        if (cleanWord.length < 3) {
-          return showToast("Nama hewan minimal 3 huruf ya!", "warning");
-        }
-        if (mode !== "solo" && gameState.players.length < 2) {
-          return showToast("Tunggu minimal 1 anggota keluarga masuk sebelum buat soal sendiri!", "warning");
-        }
-
-        const hintText = rawHint || `Tebak nama hewan rahasia (${cleanWord.replace(/\s/g, "").length} huruf)!`;
-
-        if (wordInput) wordInput.value = "";
-        if (hintInput) hintInput.value = "";
-
-        if (mode === "client" && hostConn) {
-          hostConn.send({
-            type: "START_CUSTOM",
-            word: cleanWord,
-            hint: hintText,
-            setterId: myPlayerId
-          });
-        } else {
-          executeStartCustomRound(cleanWord, hintText, mode === "solo" ? null : myPlayerId);
-        }
-      }
-
-      function executeStartCustomRound(cleanWord, hintText, setterId) {
-        const prev = JSON.parse(JSON.stringify(gameState));
-        let firstGuesserIdx = 0;
-        if (setterId && gameState.players.length > 1) {
-          const idx = gameState.players.findIndex(p => p.id !== setterId);
-          if (idx !== -1) firstGuesserIdx = idx;
-        }
-
-        gameState.status = "playing";
-        gameState.guessMode = "turn";
-        gameState.word = cleanWord;
-        gameState.hint = hintText;
-        gameState.setterId = setterId;
-        gameState.guessedLetters = [];
-        gameState.wrongCount = 0;
-        gameState.turnIndex = firstGuesserIdx;
-        broadcastState(prev);
-      }
-
-      function requestResetToSetup() {
-        if (mode === "client" && hostConn) {
-          hostConn.send({ type: "RESET_SETUP" });
-        } else {
-          executeResetSetup();
-        }
-      }
-
-      function executeResetSetup() {
-        const prev = JSON.parse(JSON.stringify(gameState));
-        gameState.status = "setup";
-        gameState.word = "";
-        gameState.hint = "";
-        gameState.setterId = null;
-        gameState.guessedLetters = [];
-        gameState.wrongCount = 0;
-        broadcastState(prev);
-      }
-
-      function guessLetter(letter) {
-        if (gameState.status !== "playing") return;
-        if (gameState.guessedLetters.includes(letter)) return;
-
-        if (gameState.setterId && gameState.setterId === myPlayerId) {
-          return showToast("Kamu pembuat soalnya, biarkan keluarga yang menebak!", "info");
-        }
-
-        if (gameState.guessMode === "turn" && gameState.players.length > 1) {
-          const activePlayer = gameState.players[gameState.turnIndex % gameState.players.length];
-          if (activePlayer && activePlayer.id !== myPlayerId) {
-            return showToast(`Sekarang giliran ${activePlayer.name} menebak ya!`, "warning");
-          }
-        }
-
-        if (mode === "client" && hostConn) {
-          hostConn.send({ type: "GUESS", letter: letter, playerId: myPlayerId });
-        } else {
-          executeGuessLetter(letter, myPlayerId);
-        }
-      }
-
-      function executeGuessLetter(letter, playerId) {
-        if (gameState.status !== "playing") return;
-        if (gameState.guessedLetters.includes(letter)) return;
-
-        const prev = JSON.parse(JSON.stringify(gameState));
-        gameState.guessedLetters.push(letter);
-
-        const word = gameState.word;
-        const isCorrect = word.includes(letter);
-        const playerIdx = gameState.players.findIndex(p => p.id === playerId);
-
-        if (isCorrect) {
-          const matches = word.split("").filter(ch => ch === letter).length;
-          if (playerIdx !== -1) {
-            gameState.players[playerIdx].score += matches;
-          }
-
-          const allRevealed = word.split("").every(ch => ch === " " || gameState.guessedLetters.includes(ch));
-          if (allRevealed) {
-            gameState.status = "won";
-            if (playerIdx !== -1) {
-              gameState.players[playerIdx].score += 3;
-            }
-          }
-        } else {
-          gameState.wrongCount += 1;
-          if (gameState.wrongCount >= MAX_BALLOONS) {
-            gameState.status = "lost";
-          }
-        }
-
-        if (gameState.players.length > 1) {
-          let nextIdx = (gameState.turnIndex + 1) % gameState.players.length;
-          if (gameState.setterId) {
-            let guard = 0;
-            while (gameState.players[nextIdx].id === gameState.setterId && guard < 5) {
-              nextIdx = (nextIdx + 1) % gameState.players.length;
-              guard++;
-            }
-          }
-          gameState.turnIndex = nextIdx;
-        }
-
-        broadcastState(prev);
-      }
-
-      function sendReaction(text) {
-        triggerReactionBubble(myPlayerName, text);
-        if (mode === "host") {
-          clientConns.forEach(c => {
-            if (c && c.open) {
-              try {
-                c.send({ type: "REACTION", sender: myPlayerName, text: text });
-              } catch (e) {}
-            }
-          });
-        } else if (mode === "client" && hostConn && hostConn.open) {
-          try {
-            hostConn.send({ type: "REACTION", sender: myPlayerName, text: text });
-          } catch (e) {}
-        }
-      }
-
-      function triggerReactionBubble(sender, text) {
-        playSound("pop");
-        const overlay = document.getElementById("reaction-overlay");
-        if (!overlay) return;
-        const bubble = document.createElement("div");
-        const randomLeft = 12 + Math.floor(Math.random() * 58);
-        bubble.style.left = `${randomLeft}%`;
-        bubble.style.bottom = "18%";
-        bubble.className = "reaction-bubble fixed bg-white/95 border-2 border-amber-300 shadow-xl px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-1.5";
-        bubble.innerHTML = `<span class="text-amber-600">${sender}:</span> <span>${text}</span>`;
-        overlay.appendChild(bubble);
-        setTimeout(() => bubble.remove(), 2900);
-      }
-
-      // =========================================================================
-      // 8. RENDER TAMPILAN REAL-TIME
-      // =========================================================================
-      function renderGame(prevState, state) {
-        if (prevState && prevState.status === "playing") {
-          if (state.status === "won") {
-            playSound("win");
-          } else if (state.status === "lost") {
-            playSound("wrong");
-          } else if (state.guessedLetters.length > prevState.guessedLetters.length) {
-            if (state.wrongCount > prevState.wrongCount) {
-              playSound("wrong");
-            } else {
-              playSound("correct");
-            }
-          }
-        }
-
-        const players = state.players || [];
-        const badge = document.getElementById("connection-status-badge");
-        if (badge) {
-          badge.textContent = mode === "solo" ? "📱 Mode 1 HP" : `● Terhubung (${players.length}/3)`;
-        }
-
-        const playersListEl = document.getElementById("players-list");
-        if (playersListEl) {
-          playersListEl.innerHTML = "";
-          const maxSlots = mode === "solo" ? 1 : 3;
-
-          for (let i = 0; i < maxSlots; i++) {
-            const p = players[i];
-            const card = document.createElement("div");
-            if (p) {
-              const isTurn = state.status === "playing" &&
-                             state.guessMode === "turn" &&
-                             players[state.turnIndex % players.length]?.id === p.id &&
-                             state.setterId !== p.id;
-              const isSetter = state.status === "playing" && state.setterId === p.id;
-
-              card.className = `${mode === "solo" ? "col-span-3" : ""} p-2 rounded-2xl border text-center transition-all ${
-                isTurn
-                  ? "bg-amber-50 border-amber-400 ring-2 ring-amber-300 shadow-sm"
-                  : "bg-slate-50 border-slate-200"
-              }`;
-              card.innerHTML = `
-                <div class="text-xs font-bold text-slate-800 truncate">${p.name}</div>
-                <div class="text-xs font-display font-bold text-amber-600 mt-0.5">⭐ ${p.score || 0}</div>
-                ${isTurn ? '<div class="text-[10px] font-bold text-amber-700 mt-0.5">Giliran!</div>' : ""}
-                ${isSetter ? '<div class="text-[10px] font-bold text-purple-600 mt-0.5">Pembuat Soal</div>' : ""}
-              `;
-            } else {
-              card.className = "p-2 rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 flex flex-col items-center justify-center text-slate-400";
-              card.innerHTML = `
-                <div class="text-xs font-medium">Kosong</div>
-                <div class="text-[10px]">Menunggu...</div>
-              `;
-            }
-            playersListEl.appendChild(card);
-          }
-        }
-
-        const setupPanel = document.getElementById("panel-setup");
-        const playPanel = document.getElementById("panel-play");
-
-        if (state.status === "setup") {
-          if (setupPanel) setupPanel.classList.remove("hidden");
-          if (playPanel) playPanel.classList.add("hidden");
-          return;
-        }
-
-        if (setupPanel) setupPanel.classList.add("hidden");
-        if (playPanel) playPanel.classList.remove("hidden");
-
-        // Render Balon Udara
-        const balloonsLeft = Math.max(0, MAX_BALLOONS - (state.wrongCount || 0));
-        const balloonsLeftText = document.getElementById("balloons-left-text");
-        if (balloonsLeftText) balloonsLeftText.textContent = `${balloonsLeft} Balon Tersisa`;
-
-        const balloonsContainer = document.getElementById("balloons-container");
-        if (balloonsContainer) {
-          balloonsContainer.innerHTML = "";
-          for (let i = 0; i < MAX_BALLOONS; i++) {
-            const span = document.createElement("span");
-            const isIntact = i < balloonsLeft;
-            span.className = `text-2xl sm:text-3xl transition-all duration-300 ${
-              isIntact ? "balloon-float opacity-100 scale-100" : "opacity-25 grayscale scale-75"
-            }`;
-            span.style.animationDelay = `${i * 0.22}s`;
-            span.textContent = isIntact ? BALLOON_COLORS[i % BALLOON_COLORS.length] : "💨";
-            balloonsContainer.appendChild(span);
-          }
-        }
-
-        // Karakter Keranjang
-        const basketEl = document.getElementById("basket-character");
-        const flavorEl = document.getElementById("status-flavor-text");
-        if (basketEl && flavorEl) {
-          if (state.status === "won") {
-            basketEl.textContent = "🎉🦁🎈";
-            flavorEl.textContent = "Hore! Balon berhasil terbang tinggi bersama!";
-          } else if (state.status === "lost") {
-            basketEl.textContent = "🪂🐻";
-            flavorEl.textContent = "Balonnya habis, tapi beruang mendarat aman pakai parasut!";
-          } else if (balloonsLeft <= 2) {
-            basketEl.textContent = "😮🐻";
-            flavorEl.textContent = "Hati-hati, tinggal sedikit balon lagi!";
-          } else {
-            basketEl.textContent = "🧺🐻";
-            flavorEl.textContent = "Tebak huruf yang tepat supaya balon tetap terbang!";
-          }
-        }
-
-        const hintTextEl = document.getElementById("word-hint-text");
-        if (hintTextEl) hintTextEl.textContent = state.hint || "-";
-
-        // Render Slot Huruf
-        const word = state.word || "";
-        const guessed = state.guessedLetters || [];
-        const slotsContainer = document.getElementById("word-slots-container");
-        if (slotsContainer) {
-          slotsContainer.innerHTML = "";
-
-          word.split("").forEach(char => {
-            if (char === " ") {
-              const spacer = document.createElement("div");
-              spacer.className = "w-3 sm:w-4";
-              slotsContainer.appendChild(spacer);
-              return;
-            }
-            const isRevealed = guessed.includes(char) || state.status === "lost" || state.status === "won";
-            const isMissed = state.status === "lost" && !guessed.includes(char);
-            const box = document.createElement("div");
-            box.className = `w-8 h-10 sm:w-10 sm:h-12 rounded-xl flex items-center justify-center font-display font-bold text-lg sm:text-xl border-b-4 transition-all ${
-              isRevealed
-                ? isMissed
-                  ? "bg-rose-100 border-rose-400 text-rose-700"
-                  : "bg-sky-100 border-sky-500 text-sky-900 scale-105"
-                : "bg-slate-100 border-slate-300 text-transparent"
-            }`;
-            box.textContent = isRevealed ? char : "_";
-            slotsContainer.appendChild(box);
-          });
-        }
-
-        // Giliran & Panel Hasil
-        const turnBanner = document.getElementById("turn-banner");
-        const resultBox = document.getElementById("round-result-box");
-        const keyboardPanel = document.getElementById("keyboard-panel");
-        const setterNotice = document.getElementById("setter-notice");
-
-        const activePlayer = players.length > 0 ? players[state.turnIndex % players.length] : null;
-        const amISetter = state.setterId && state.setterId === myPlayerId;
-        const canIGuess = !amISetter && (
-          state.guessMode === "free" ||
-          players.length <= 1 ||
-          (activePlayer && activePlayer.id === myPlayerId)
-        );
-
-        if (state.status === "playing") {
-          resultBox.classList.add("hidden");
-          keyboardPanel.classList.remove("hidden");
-          turnBanner.classList.remove("hidden");
-
-          if (amISetter) {
-            setterNotice.classList.remove("hidden");
-            turnBanner.className = "py-2 px-3 rounded-2xl font-display font-bold text-sm bg-purple-100 text-purple-800";
-            turnBanner.textContent = `Giliran ${activePlayer ? activePlayer.name : "keluarga"} menebak soalmu!`;
-          } else {
-            setterNotice.classList.add("hidden");
-            if (state.guessMode === "free" && players.length > 1) {
-              turnBanner.className = "py-2 px-3 rounded-2xl font-display font-bold text-sm bg-sky-500 text-white shadow-sm";
-              turnBanner.textContent = "⚡ MODE BEBAS: Siapa cepat dia dapat menebak!";
-            } else if (canIGuess) {
-              turnBanner.className = "py-2 px-3 rounded-2xl font-display font-bold text-sm bg-emerald-500 text-white shadow-sm animate-pulse";
-              turnBanner.textContent = "✨ SEKARANG GILIRANMU MENEBAK! ✨";
-            } else {
-              turnBanner.className = "py-2 px-3 rounded-2xl font-display font-bold text-sm bg-amber-100 text-amber-900";
-              turnBanner.textContent = `⏳ Giliran ${activePlayer ? activePlayer.name : "Pemain Lain"} memilih huruf...`;
-            }
-          }
-        } else {
-          keyboardPanel.classList.add("hidden");
-          setterNotice.classList.add("hidden");
-          turnBanner.classList.add("hidden");
-          resultBox.classList.remove("hidden");
-
-          if (state.status === "won") {
-            resultBox.className = "p-4 rounded-2xl space-y-2.5 bg-emerald-50 border-2 border-emerald-300 text-emerald-900";
-            document.getElementById("result-emoji").textContent = "🏆🎉";
-            document.getElementById("result-title").textContent = "Berhasil Tertebak!";
-            document.getElementById("result-desc").innerHTML = `Jawabannya adalah <strong class="font-display text-base uppercase underline">${word}</strong>. Hebat sekali kerja sama keluarganya!`;
-          } else {
-            resultBox.className = "p-4 rounded-2xl space-y-2.5 bg-amber-50 border-2 border-amber-300 text-amber-900";
-            document.getElementById("result-emoji").textContent = "🪂😊";
-            document.getElementById("result-title").textContent = "Hampir Berhasil!";
-            document.getElementById("result-desc").innerHTML = `Hewan yang dicari adalah <strong class="font-display text-base uppercase underline">${word}</strong>. Yuk coba ronde berikutnya!`;
-          }
-        }
-
-        // Render Keyboard Virtual A-Z
-        const keyboardGrid = document.getElementById("keyboard-grid");
-        if (keyboardGrid) {
-          keyboardGrid.innerHTML = "";
-          const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
-
-          alphabet.forEach(letter => {
-            const btn = document.createElement("button");
-            btn.type = "button";
-            const alreadyGuessed = guessed.includes(letter);
-            const isCorrectLetter = alreadyGuessed && word.includes(letter);
-            const isWrongLetter = alreadyGuessed && !word.includes(letter);
-            const disabled = alreadyGuessed || state.status !== "playing" || !canIGuess;
-
-            btn.disabled = disabled;
-            btn.textContent = letter;
-            btn.addEventListener("click", () => guessLetter(letter));
-
-            let btnStyle = "bg-white hover:bg-sky-50 text-slate-800 border-b-4 border-slate-300 shadow-sm cursor-pointer";
-            if (isCorrectLetter) {
-              btnStyle = "bg-emerald-500 text-white border-b-4 border-emerald-700 opacity-90";
-            } else if (isWrongLetter) {
-              btnStyle = "bg-slate-200 text-slate-400 border-b-2 border-slate-300 opacity-50";
-            } else if (!canIGuess) {
-              btnStyle = "bg-slate-50 text-slate-400 border-b-2 border-slate-200 cursor-not-allowed";
-            }
-
-            btn.className = `key-btn py-2.5 sm:py-3 rounded-xl font-display font-bold text-sm sm:text-base ${btnStyle}`;
-            keyboardGrid.appendChild(btn);
-          });
-        }
-      }
-
-      // =========================================================================
-      // 9. INISIALISASI EVENT LISTENER LANGSUNG SAAT DOM SIAP
-      // =========================================================================
-      function bindUIEvents() {
-        // Header Buttons
-        const btnSound = document.getElementById("btn-sound");
-        if (btnSound) btnSound.addEventListener("click", toggleSound);
-
-        const btnLeave = document.getElementById("btn-leave");
-        if (btnLeave) btnLeave.addEventListener("click", leaveRoom);
-
-        // Role Selection Cards
-        document.querySelectorAll(".role-card").forEach(btn => {
-          btn.addEventListener("click", () => {
-            const role = btn.getAttribute("data-role");
-            const avatar = btn.getAttribute("data-avatar");
-            const color = btn.getAttribute("data-color");
-            selectRole(role, avatar, color);
-          });
-        });
-
-        // Lobby Action Buttons (Terpasang langsung tanpa menunggu network)
-        const btnCreateRoom = document.getElementById("btn-create-room");
-        if (btnCreateRoom) btnCreateRoom.addEventListener("click", createRoom);
-
-        const btnJoinRoom = document.getElementById("btn-join-room");
-        if (btnJoinRoom) btnJoinRoom.addEventListener("click", joinRoom);
-
-        const btnSoloMode = document.getElementById("btn-solo-mode");
-        if (btnSoloMode) btnSoloMode.addEventListener("click", startSoloMode);
-
-        // Enter key pada input kode ruang
-        const inputRoomCode = document.getElementById("input-room-code");
-        if (inputRoomCode) {
-          inputRoomCode.addEventListener("keydown", (e) => {
-            if (e.key === "Enter") joinRoom();
-          });
-        }
-
-        // Room Copy Buttons
-        const btnCopyCode = document.getElementById("btn-copy-code");
-        if (btnCopyCode) btnCopyCode.addEventListener("click", copyCodeOnly);
-
-        const btnCopyLink = document.getElementById("btn-copy-link");
-        if (btnCopyLink) btnCopyLink.addEventListener("click", copyInviteLink);
-
-        // Round Setup Buttons
-        const modeTurnBtn = document.getElementById("mode-turn-btn");
-        if (modeTurnBtn) modeTurnBtn.addEventListener("click", () => setGuessMode("turn"));
-
-        const modeFreeBtn = document.getElementById("mode-free-btn");
-        if (modeFreeBtn) modeFreeBtn.addEventListener("click", () => setGuessMode("free"));
-
-        const btnStartAuto = document.getElementById("btn-start-auto");
-        if (btnStartAuto) btnStartAuto.addEventListener("click", startAutoWordRound);
-
-        const btnStartCustom = document.getElementById("btn-start-custom");
-        if (btnStartCustom) btnStartCustom.addEventListener("click", startCustomWordRound);
-
-        const btnNextRound = document.getElementById("btn-next-round");
-        if (btnNextRound) btnNextRound.addEventListener("click", requestResetToSetup);
-
-        // Reaction Buttons
-        document.querySelectorAll(".reaction-btn").forEach(btn => {
-          btn.addEventListener("click", () => {
-            const text = btn.getAttribute("data-reaction");
-            if (text) sendReaction(text);
-          });
-        });
-
-        // Cek parameter URL ?room=XXXX jika dibuka lewat tautan
+      client.on("message", (topic, payload) => {
         try {
-          const params = new URLSearchParams(window.location.search);
-          const roomParam = params.get("room");
-          if (roomParam && inputRoomCode) {
-            inputRoomCode.value = roomParam.toUpperCase();
-            showToast(`Kode ruang ${roomParam.toUpperCase()} siap! Pilih peranmu lalu tekan Masuk Ruang.`, "info");
+          const data = JSON.parse(payload.toString());
+          if (topic === stateTopic) {
+            gameState = data;
+            if (!gameState.players) gameState.players = {};
+            if (!gameState.players[myId]) {
+              gameState.players[myId] = { name: myName, emoji: myEmoji };
+              publishState();
+            }
+            renderGame();
+          } else if (topic === actionTopic) {
+            if (data.type === "JOIN") {
+              gameState.players[data.playerId] = { name: data.name, emoji: data.emoji };
+              publishState();
+              renderGame();
+              if (data.playerId !== myId) {
+                showToast(data.emoji + " " + data.name + " bergabung!");
+              }
+            } else if (data.type === "REACT") {
+              showToast(data.sender + ": " + data.text);
+            }
           }
         } catch (e) {}
+      });
+    }
+
+    function publishState() {
+      if (isSolo || !client || !client.connected) return;
+      const stateTopic = "keluarga_tebak_hewan_id_2026/" + roomCode + "/state";
+      client.publish(stateTopic, JSON.stringify(gameState), { retain: true });
+    }
+
+    function sendReaction(text) {
+      showToast(myEmoji + " " + myName + ": " + text);
+      if (isSolo || !client || !client.connected) return;
+      const actionTopic = "keluarga_tebak_hewan_id_2026/" + roomCode + "/action";
+      client.publish(actionTopic, JSON.stringify({
+        type: "REACT",
+        sender: myEmoji + " " + myName,
+        text: text
+      }));
+    }
+
+    function enterGameScreen() {
+      $("lobbyScreen").classList.add("hidden");
+      $("gameScreen").classList.remove("hidden");
+      $("btnCreateRoom").disabled = false;
+      $("btnJoinRoom").disabled = false;
+
+      if (isSolo) {
+        $("roomBar").classList.add("hidden");
+      } else {
+        $("roomBar").classList.remove("hidden");
+        $("displayRoomCode").textContent = roomCode;
+      }
+      renderGame();
+    }
+
+    function renderGame() {
+      // Players
+      const pBar = $("playersBar");
+      pBar.innerHTML = "";
+      Object.values(gameState.players || {}).forEach((p) => {
+        const chip = document.createElement("span");
+        chip.className = "player-chip";
+        chip.textContent = p.emoji + " " + p.name;
+        pBar.appendChild(chip);
+      });
+
+      // Calculate wrong guesses
+      const wordLetters = new Set(gameState.word.replace(/\s+/g, "").split(""));
+      const wrongGuesses = gameState.guessed.filter((l) => !wordLetters.has(l));
+      const livesLeft = Math.max(0, gameState.maxLives - wrongGuesses.length);
+
+      $("balloonsDisplay").textContent = livesLeft > 0 ? "🎈".repeat(livesLeft) : "💥 Habis!";
+      $("scoreText").textContent = "Skor Keluarga: " + gameState.score;
+      $("clueDisplay").textContent = "💡 Petunjuk: " + gameState.clue;
+
+      // Check win / lose
+      const isWon = [...wordLetters].every((l) => gameState.guessed.includes(l));
+      const isLost = livesLeft === 0;
+
+      const banner = $("resultBanner");
+      if (isWon) {
+        banner.className = "banner-result banner-win";
+        banner.textContent = "🎉 HORE! Jawabannya benar: " + gameState.word + "!";
+        banner.classList.remove("hidden");
+      } else if (isLost) {
+        banner.className = "banner-result banner-lose";
+        banner.textContent = "😅 Balonnya habis! Hewannya adalah: " + gameState.word;
+        banner.classList.remove("hidden");
+      } else {
+        banner.classList.add("hidden");
       }
 
-      if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", bindUIEvents);
-      } else {
-        bindUIEvents();
+      // Render word slots
+      const slotsDiv = $("wordSlots");
+      slotsDiv.innerHTML = "";
+      gameState.word.split("").forEach((char) => {
+        const slot = document.createElement("div");
+        if (char === " ") {
+          slot.className = "slot space";
+        } else {
+          slot.className = "slot";
+          if (gameState.guessed.includes(char) || isLost) {
+            slot.textContent = char;
+          }
+        }
+        slotsDiv.appendChild(slot);
+      });
+
+      // Render keyboard
+      const kb = $("keyboard");
+      kb.innerHTML = "";
+      "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach((letter) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "key";
+        btn.textContent = letter;
+
+        if (gameState.guessed.includes(letter)) {
+          btn.disabled = true;
+          btn.classList.add(wordLetters.has(letter) ? "correct" : "wrong");
+        } else if (isWon || isLost) {
+          btn.disabled = true;
+        }
+
+        btn.addEventListener("click", () => handleGuess(letter));
+        kb.appendChild(btn);
+      });
+    }
+
+    function handleGuess(letter) {
+      if (gameState.guessed.includes(letter)) return;
+      gameState.guessed.push(letter);
+
+      const wordLetters = new Set(gameState.word.replace(/\s+/g, "").split(""));
+      const isWon = [...wordLetters].every((l) => gameState.guessed.includes(l));
+      if (isWon) {
+        gameState.score += 10;
       }
-    })();
+
+      renderGame();
+      publishState();
+    }
+
+    // Event Listeners
+    $("btnCreateRoom").addEventListener("click", () => {
+      $("btnCreateRoom").disabled = true;
+      const newCode = generateRoomCode();
+      connectMQTT(newCode, true, 0);
+    });
+
+    $("btnJoinRoom").addEventListener("click", () => {
+      const code = $("joinCodeInput").value.trim().toUpperCase();
+      if (code.length < 4) {
+        showStatus("Masukkan 5 huruf/angka Kode Ruang dari HP pembuat ruang.", "error");
+        return;
+      }
+      $("btnJoinRoom").disabled = true;
+      connectMQTT(code, false, 0);
+    });
+
+    $("btnSoloMode").addEventListener("click", () => {
+      isSolo = true;
+      myName = $("playerNameInput").value.trim() || myRole;
+      const first = getRandomAnimal("");
+      gameState = {
+        word: first.word,
+        clue: first.clue,
+        guessed: [],
+        maxLives: 7,
+        score: 0,
+        players: { [myId]: { name: myName, emoji: myEmoji } }
+      };
+      $("connBadge").textContent = "Mode 1 HP";
+      enterGameScreen();
+    });
+
+    $("btnNextAuto").addEventListener("click", () => {
+      const next = getRandomAnimal(gameState.word);
+      gameState.word = next.word;
+      gameState.clue = next.clue;
+      gameState.guessed = [];
+      renderGame();
+      publishState();
+    });
+
+    $("btnToggleCustom").addEventListener("click", () => {
+      $("customWordBox").classList.toggle("hidden");
+    });
+
+    $("btnSendCustom").addEventListener("click", () => {
+      const w = $("customWordInput").value.trim().toUpperCase().replace(/[^A-Z\s]/g, "");
+      const c = $("customClueInput").value.trim();
+      if (w.length < 2) {
+        showToast("Tulis nama hewan minimal 2 huruf!");
+        return;
+      }
+      gameState.word = w;
+      gameState.clue = c || "Tebak hewan rahasia dari " + myName + "!";
+      gameState.guessed = [];
+      $("customWordInput").value = "";
+      $("customClueInput").value = "";
+      $("customWordBox").classList.add("hidden");
+      renderGame();
+      publishState();
+      showToast("Kata rahasia dikirim ke keluarga!");
+    });
+
+    $("btnCopyCode").addEventListener("click", () => {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(roomCode);
+      }
+      showToast("Kode " + roomCode + " tersalin! Kirim ke WhatsApp keluarga.");
+    });
+
+    $("btnLeave").addEventListener("click", () => {
+      if (client) {
+        try { client.end(true); } catch (e) {}
+      }
+      $("gameScreen").classList.add("hidden");
+      $("lobbyScreen").classList.remove("hidden");
+      $("connBadge").textContent = "Siap";
+      $("connBadge").classList.remove("online");
+      $("lobbyStatus").className = "status-box";
+    });
+
+    document.querySelectorAll(".react-btn").forEach((btn) => {
+      btn.addEventListener("click", () => sendReaction(btn.dataset.react));
+    });
   </script>
 </body>
 </html>
