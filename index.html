@@ -12,7 +12,7 @@
     }
     body {
       margin: 0;
-      padding: 14px;
+      padding: 10px;
       background: linear-gradient(180deg, #fef3c7 0%, #e0f2fe 100%);
       min-height: 100vh;
       color: #1e293b;
@@ -22,103 +22,90 @@
     }
     .app {
       width: 100%;
-      max-width: 480px;
+      max-width: 460px;
       background: #ffffff;
-      border-radius: 24px;
-      padding: 18px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
     }
     .header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
-    .title {
-      font-size: 19px;
-      font-weight: 800;
-      color: #0f172a;
-    }
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .title { font-size: 18px; font-weight: 800; color: #0f172a; }
+    .header-actions { display: flex; align-items: center; gap: 6px; }
     .sound-btn {
       border: 1.5px solid #cbd5e1;
       background: #f8fafc;
       border-radius: 99px;
-      padding: 4px 9px;
+      padding: 3px 8px;
       font-size: 13px;
       cursor: pointer;
     }
     .badge {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
-      padding: 4px 10px;
+      padding: 4px 9px;
       border-radius: 99px;
       background: #e2e8f0;
       color: #334155;
     }
     .badge.online { background: #dcfce7; color: #15803d; }
     .section-label {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 800;
       color: #64748b;
-      margin: 14px 0 8px;
+      margin: 10px 0 6px;
       text-transform: uppercase;
     }
     .roles {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      gap: 6px;
     }
     .role-btn {
       border: 2px solid #e2e8f0;
       background: #f8fafc;
-      border-radius: 16px;
-      padding: 10px 6px;
+      border-radius: 14px;
+      padding: 8px 4px;
       cursor: pointer;
       text-align: center;
     }
-    .role-btn.active {
-      border-color: #ec4899;
-      background: #fdf2f8;
-    }
-    .role-btn .emoji { font-size: 26px; display: block; }
-    .role-btn .label { font-size: 14px; font-weight: 700; margin-top: 4px; display: block; }
+    .role-btn.active { border-color: #ec4899; background: #fdf2f8; }
+    .role-btn .emoji { font-size: 22px; display: block; }
+    .role-btn .label { font-size: 13px; font-weight: 700; margin-top: 2px; display: block; }
     input[type="text"] {
       width: 100%;
-      padding: 11px 14px;
+      padding: 10px 12px;
       border: 2px solid #cbd5e1;
-      border-radius: 14px;
+      border-radius: 12px;
       font-size: 15px;
       font-weight: 600;
       outline: none;
+      margin-top: 6px;
+    }
+    .action-card {
+      border-radius: 16px;
+      padding: 12px;
       margin-top: 8px;
     }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 8px;
-    }
-    .panel {
-      border-radius: 18px;
-      padding: 14px;
+    .card-blue { background: #eff6ff; border: 2px solid #bfdbfe; }
+    .card-amber { background: #fffbeb; border: 2px solid #fde68a; }
+    .card-row {
       display: flex;
-      flex-direction: column;
+      align-items: center;
       justify-content: space-between;
+      gap: 10px;
     }
-    .panel-blue { background: #eff6ff; border: 2px solid #bfdbfe; }
-    .panel-amber { background: #fffbeb; border: 2px solid #fde68a; }
-    .panel h3 { margin: 6px 0 4px; font-size: 15px; }
-    .panel p { margin: 0 0 10px; font-size: 12px; color: #64748b; line-height: 1.35; }
+    .card-info h3 { margin: 0 0 2px; font-size: 15px; }
+    .card-info p { margin: 0; font-size: 12px; color: #64748b; }
     .btn {
       width: 100%;
       border: none;
-      border-radius: 14px;
-      padding: 12px;
+      border-radius: 12px;
+      padding: 11px 14px;
       font-size: 14px;
       font-weight: 800;
       cursor: pointer;
@@ -131,12 +118,12 @@
       background: #f0fdf4;
       border: 2px solid #86efac;
       color: #166534;
-      margin-top: 12px;
+      margin-top: 10px;
     }
-    .btn-sm { padding: 8px 10px; font-size: 12.5px; border-radius: 10px; width: auto; }
+    .btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 10px; width: auto; }
     .status-box {
-      margin-top: 12px;
-      padding: 10px 12px;
+      margin-top: 10px;
+      padding: 9px 12px;
       border-radius: 12px;
       font-size: 13px;
       font-weight: 600;
@@ -153,33 +140,33 @@
       align-items: center;
       background: #f8fafc;
       border: 2px solid #e2e8f0;
-      padding: 9px 12px;
-      border-radius: 16px;
-      margin-bottom: 10px;
+      padding: 8px 12px;
+      border-radius: 14px;
+      margin-bottom: 8px;
     }
-    .room-code { font-size: 20px; font-weight: 900; letter-spacing: 2px; color: #0284c7; }
-    .players-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .room-code { font-size: 19px; font-weight: 900; letter-spacing: 2px; color: #0284c7; }
+    .players-bar { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
     .player-chip {
       background: #f1f5f9;
       border: 2px solid #cbd5e1;
       border-radius: 99px;
-      padding: 4px 10px;
-      font-size: 13px;
+      padding: 3px 9px;
+      font-size: 12.5px;
       font-weight: 700;
     }
     .player-chip.active-turn { background: #fef08a; border-color: #eab308; color: #854d0e; }
     .topic-bar {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-bottom: 8px;
+      gap: 5px;
+      margin-bottom: 7px;
     }
     .topic-btn {
       border: 2px solid #e2e8f0;
       background: #f8fafc;
-      border-radius: 12px;
-      padding: 8px 4px;
-      font-size: 12.5px;
+      border-radius: 10px;
+      padding: 7px 4px;
+      font-size: 12px;
       font-weight: 800;
       color: #475569;
       cursor: pointer;
@@ -188,17 +175,17 @@
     .mode-bar {
       display: flex;
       background: #f1f5f9;
-      padding: 4px;
-      border-radius: 12px;
+      padding: 3px;
+      border-radius: 10px;
       gap: 4px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
     .mode-tab {
       flex: 1;
       border: none;
       background: transparent;
-      padding: 7px 6px;
-      border-radius: 9px;
+      padding: 6px;
+      border-radius: 8px;
       font-size: 12px;
       font-weight: 800;
       color: #64748b;
@@ -207,80 +194,80 @@
     .mode-tab.active { background: white; color: #0f172a; }
     .turn-banner {
       text-align: center;
-      padding: 7px 10px;
-      border-radius: 12px;
-      font-size: 13px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 12.5px;
       font-weight: 800;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       background: #e0f2fe;
       color: #0369a1;
     }
     .turn-banner.my-turn { background: #dcfce7; color: #15803d; }
     .turn-banner.wait-turn { background: #fef3c7; color: #92400e; }
-    .balloons { text-align: center; font-size: 24px; letter-spacing: 3px; margin: 6px 0; min-height: 34px; }
+    .balloons { text-align: center; font-size: 22px; letter-spacing: 2px; margin: 4px 0; min-height: 30px; }
     .clue-box {
       background: #fef9c3;
       border: 2px dashed #facc15;
-      border-radius: 16px;
-      padding: 11px 12px;
+      border-radius: 14px;
+      padding: 10px;
       text-align: center;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 600;
       color: #854d0e;
-      margin: 8px 0;
+      margin: 6px 0;
     }
-    .word-slots { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 14px 0; }
+    .word-slots { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin: 12px 0; }
     .slot {
-      width: 34px;
-      height: 42px;
+      width: 32px;
+      height: 38px;
       border-bottom: 4px solid #334155;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 23px;
+      font-size: 21px;
       font-weight: 900;
       background: #f8fafc;
-      border-radius: 8px 8px 0 0;
+      border-radius: 7px 7px 0 0;
     }
-    .slot.space { border-bottom: none; background: transparent; width: 14px; }
-    .keyboard { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 12px; }
-    .keyboard.numpad { grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .slot.space { border-bottom: none; background: transparent; width: 12px; }
+    .keyboard { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 10px; }
+    .keyboard.numpad { grid-template-columns: repeat(5, 1fr); gap: 7px; }
     .key {
-      padding: 12px 0;
+      padding: 11px 0;
       border: none;
-      border-radius: 10px;
+      border-radius: 9px;
       background: #e2e8f0;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 800;
       color: #1e293b;
       cursor: pointer;
     }
-    .keyboard.numpad .key { padding: 15px 0; font-size: 20px; border-radius: 14px; }
+    .keyboard.numpad .key { padding: 14px 0; font-size: 19px; border-radius: 12px; }
     .key:disabled { opacity: 0.45; cursor: not-allowed; }
     .key.correct { background: #22c55e; color: white; opacity: 1; }
     .key.wrong { background: #cbd5e1; color: #94a3b8; opacity: 0.45; }
-    .reactions { display: flex; justify-content: space-between; gap: 6px; margin-top: 14px; }
+    .reactions { display: flex; justify-content: space-between; gap: 5px; margin-top: 12px; }
     .react-btn {
       flex: 1;
       background: #f8fafc;
       border: 1.5px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 8px 4px;
-      font-size: 12.5px;
+      border-radius: 10px;
+      padding: 7px 3px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
     }
     .floating-toast {
       position: fixed;
-      top: 18px;
+      top: 16px;
       left: 50%;
       transform: translateX(-50%);
       background: #0f172a;
       color: white;
-      padding: 10px 18px;
+      padding: 9px 16px;
       border-radius: 99px;
       font-weight: 700;
-      font-size: 13.5px;
+      font-size: 13px;
       z-index: 999;
       max-width: 90%;
       text-align: center;
@@ -288,18 +275,18 @@
     .custom-modal {
       background: #f5f3ff;
       border: 2px solid #c4b5fd;
-      border-radius: 16px;
-      padding: 12px;
-      margin-top: 10px;
+      border-radius: 14px;
+      padding: 10px;
+      margin-top: 8px;
     }
-    .custom-modal-title { font-size: 13px; font-weight: 800; color: #5b21b6; margin-bottom: 4px; }
+    .custom-modal-title { font-size: 12.5px; font-weight: 800; color: #5b21b6; margin-bottom: 4px; }
     .banner-result {
       text-align: center;
-      padding: 12px;
-      border-radius: 16px;
-      margin: 8px 0;
+      padding: 10px;
+      border-radius: 14px;
+      margin: 6px 0;
       font-weight: 800;
-      font-size: 14px;
+      font-size: 13.5px;
     }
     .banner-win { background: #dcfce7; color: #166534; }
     .banner-lose { background: #fee2e2; color: #991b1b; }
@@ -331,22 +318,24 @@
       <input type="text" id="playerNameInput" value="Ayah" placeholder="Tulis namamu..." maxlength="15" />
 
       <div class="section-label">2. Main Bersama Keluarga (2–3 HP):</div>
-      <div class="grid-2">
-        <div class="panel panel-blue">
-          <div>
-            <div style="font-size:24px;">🏠</div>
-            <h3>Buat Ruang Main</h3>
-            <p>Buat kode ruang &amp; bagikan ke HP Ibu/Anak.</p>
+
+      <div class="action-card card-blue">
+        <div class="card-row">
+          <div class="card-info">
+            <h3>🏠 Buat Ruang Baru</h3>
+            <p>Dapatkan kode ruang untuk HP Ibu &amp; Anak.</p>
           </div>
-          <button type="button" id="btnCreateRoom" class="btn btn-blue">Buat Ruang</button>
+          <button type="button" id="btnCreateRoom" class="btn btn-blue" style="width:auto; white-space:nowrap;">Buat Ruang</button>
         </div>
-        <div class="panel panel-amber">
-          <div>
-            <div style="font-size:24px;">🔑</div>
-            <h3>Gabung Ruang</h3>
-            <input type="text" id="joinCodeInput" placeholder="KODE" maxlength="6" style="text-transform:uppercase; text-align:center; letter-spacing:2px; margin-bottom:8px; padding:8px;" />
-          </div>
-          <button type="button" id="btnJoinRoom" class="btn btn-amber">Masuk Ruang</button>
+      </div>
+
+      <div class="action-card card-amber">
+        <div class="card-info" style="margin-bottom:6px;">
+          <h3>🔑 Gabung Ruang Keluarga</h3>
+        </div>
+        <div class="card-row">
+          <input type="text" id="joinCodeInput" placeholder="KODE RUANG" maxlength="6" style="margin-top:0; text-transform:uppercase; text-align:center; letter-spacing:2px; font-weight:800;" />
+          <button type="button" id="btnJoinRoom" class="btn btn-amber" style="width:auto; white-space:nowrap;">Masuk</button>
         </div>
       </div>
 
@@ -357,11 +346,11 @@
     <div id="gameScreen" class="hidden">
       <div class="room-bar" id="roomBar">
         <div>
-          <div style="font-size:11px; color:#64748b; font-weight:700;">KODE RUANG</div>
+          <div style="font-size:10px; color:#64748b; font-weight:700;">KODE RUANG</div>
           <div class="room-code" id="displayRoomCode">------</div>
         </div>
         <div style="display:flex; gap:6px;">
-          <button type="button" id="btnCopyCode" class="btn btn-blue btn-sm">📋 Salin Kode</button>
+          <button type="button" id="btnCopyCode" class="btn btn-blue btn-sm">📋 Salin</button>
           <button type="button" id="btnLeave" class="btn btn-sm" style="background:#e2e8f0; color:#334155;">Keluar</button>
         </div>
       </div>
@@ -373,23 +362,23 @@
       </div>
 
       <div class="mode-bar" id="modeBar">
-        <button type="button" class="mode-tab active" id="tabCoop">🤝 Main Bareng (Bebas)</button>
-        <button type="button" class="mode-tab" id="tabTurn">🔄 Main Bergantian</button>
+        <button type="button" class="mode-tab active" id="tabCoop">🤝 Main Bareng</button>
+        <button type="button" class="mode-tab" id="tabTurn">🔄 Bergantian</button>
       </div>
 
       <div class="players-bar" id="playersBar"></div>
       <div class="turn-banner" id="turnBanner">🤝 Semua anggota keluarga bebas menebak!</div>
 
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span style="font-size:13px; font-weight:800; color:#475569;">Sisa Balon Udara:</span>
-        <span id="scoreText" style="font-size:13px; font-weight:800; color:#0284c7;">Skor Keluarga: 0</span>
+        <span style="font-size:12.5px; font-weight:800; color:#475569;">Sisa Balon:</span>
+        <span id="scoreText" style="font-size:12.5px; font-weight:800; color:#0284c7;">Skor: 0</span>
       </div>
       <div class="balloons" id="balloonsDisplay">🎈🎈🎈🎈🎈🎈🎈</div>
       <div class="clue-box" id="clueDisplay">Petunjuk: ...</div>
       <div id="resultBanner" class="banner-result hidden"></div>
       <div class="word-slots" id="wordSlots"></div>
 
-      <div style="display:flex; gap:8px; margin-top:10px;">
+      <div style="display:flex; gap:8px; margin-top:8px;">
         <button type="button" id="btnNextAuto" class="btn btn-blue btn-sm" style="flex:1;">🎲 Soal Baru</button>
         <button type="button" id="btnToggleCustom" class="btn btn-purple btn-sm" style="flex:1;">✍️ Buat Soal Sendiri</button>
       </div>
@@ -417,4 +406,629 @@
 
   <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
   <script>
-    const QUESTION_
+    const QUESTION_BANKS = {
+      hewan: [
+        { word: "GAJAH", clue: "Hewan darat terbesar dengan belalai panjang dan telinga lebar.", info: "Gajah memakai belalainya untuk minum dan mengambil makanan." },
+        { word: "JERAPAH", clue: "Hewan berleher sangat panjang yang suka makan daun di pohon tinggi.", info: "Jerapah adalah hewan darat tertinggi di dunia." },
+        { word: "PINGUIN", clue: "Burung yang tidak bisa terbang, berbulu hitam putih, dan jago berenang.", info: "Pinguin hidup di belahan bumi selatan yang dingin." },
+        { word: "KANGURU", clue: "Hewan dari Australia yang melompat-lompat dan punya kantong di perutnya.", info: "Bayi kanguru tinggal di dalam kantong induknya." },
+        { word: "KOMODO", clue: "Kadal raksasa asli Indonesia yang tinggal di Nusa Tenggara Timur.", info: "Komodo adalah kadal terbesar yang masih hidup." },
+        { word: "LUMBA LUMBA", clue: "Mamalia laut yang sangat pintar, ramah, dan suka melompat di ombak.", info: "Lumba-lumba berkomunikasi dengan suara klik dan siulan." },
+        { word: "HARIMAU", clue: "Kucing besar berbulu oranye dengan loreng hitam yang gagah.", info: "Pola loreng setiap harimau unik seperti sidik jari." },
+        { word: "BUNGLON", clue: "Hewan yang bisa mengubah warna kulitnya sesuai tempat ia menempel.", info: "Bunglon berkamuflase untuk melindungi diri." },
+        { word: "KURA KURA", clue: "Hewan berjalan lambat yang membawa rumah tempurung di punggungnya.", info: "Tempurung kura-kura menyatu dengan tulang punggungnya." },
+        { word: "KELELAWAR", clue: "Satu-satunya mamalia yang bisa terbang dan aktif di malam hari.", info: "Kelelawar memakai gema suara untuk melihat dalam gelap." },
+        { word: "ORANGUTAN", clue: "Kera besar berbulu cokelat kemerahan di hutan Kalimantan dan Sumatra.", info: "Nama Orangutan berasal dari kata Orang Hutan." },
+        { word: "CENDRAWASIH", clue: "Burung surga dari Papua yang terkenal karena bulunya sangat indah.", info: "Cendrawasih dijuluki Bird of Paradise." },
+        { word: "LANDAK", clue: "Hewan kecil yang seluruh punggungnya dipenuhi duri tajam.", info: "Duri landak sebenarnya adalah rambut yang mengeras." },
+        { word: "GURITA", clue: "Hewan laut bertubuh lunak yang punya delapan lengan dan menyemprot tinta.", info: "Gurita memiliki tiga jantung." },
+        { word: "KUPU KUPU", clue: "Serangga bersayap indah berwarna-warni yang dulunya seekor ulat.", info: "Kupu-kupu merasakan makanan memakai kakinya." },
+        { word: "BEKANTAN", clue: "Monyet berhidung panjang dan besar yang merupakan maskot Kalimantan.", info: "Bekantan jago berenang di hutan bakau Kalimantan." }
+      ],
+      inggris: [
+        { word: "ELEPHANT", clue: "Bahasa Inggris dari GAJAH (hewan besar berbelalai panjang).", info: "ELEPHANT = Gajah (dibaca: e-le-fent)." },
+        { word: "BUTTERFLY", clue: "Bahasa Inggris dari KUPU-KUPU (serangga bersayap indah).", info: "BUTTERFLY = Kupu-kupu (dibaca: ba-ter-flai)." },
+        { word: "STRAWBERRY", clue: "Bahasa Inggris dari STROBERI (buah merah berbintik kecil).", info: "STRAWBERRY = Stroberi (dibaca: stro-be-ri)." },
+        { word: "PINEAPPLE", clue: "Bahasa Inggris dari NANAS (buah kuning berkulit sisik tajam).", info: "PINEAPPLE = Nanas (dibaca: pain-e-pel)." },
+        { word: "UMBRELLA", clue: "Bahasa Inggris dari PAYUNG (alat pelindung saat hujan).", info: "UMBRELLA = Payung (dibaca: am-bre-la)." },
+        { word: "RAINBOW", clue: "Bahasa Inggris dari PELANGI (lengkungan 7 warna setelah hujan).", info: "RAINBOW = Pelangi (dibaca: rein-bou)." },
+        { word: "TEACHER", clue: "Bahasa Inggris dari GURU (orang yang mengajar di sekolah).", info: "TEACHER = Guru (dibaca: ti-cer)." },
+        { word: "LIBRARY", clue: "Bahasa Inggris dari PERPUSTAKAAN (tempat membaca banyak buku).", info: "LIBRARY = Perpustakaan (dibaca: lai-bre-ri)." },
+        { word: "BREAKFAST", clue: "Bahasa Inggris dari SARAPAN (makan di pagi hari).", info: "BREAKFAST = Sarapan (dibaca: brek-fest)." },
+        { word: "DOLPHIN", clue: "Bahasa Inggris dari LUMBA-LUMBA (mamalia laut cerdas).", info: "DOLPHIN = Lumba-lumba (dibaca: dol-fin)." },
+        { word: "MOUNTAIN", clue: "Bahasa Inggris dari GUNUNG (dataran menjulang sangat tinggi).", info: "MOUNTAIN = Gunung (dibaca: maun-ten)." },
+        { word: "WATERMELON", clue: "Bahasa Inggris dari SEMANGKA (buah hijau di luar, merah di dalam).", info: "WATERMELON = Semangka (dibaca: wo-ter-me-len)." },
+        { word: "BICYCLE", clue: "Bahasa Inggris dari SEPEDA (kendaraan roda dua yang dikayuh).", info: "BICYCLE = Sepeda (dibaca: bai-si-kel)." },
+        { word: "ASTRONAUT", clue: "Bahasa Inggris dari ASTRONOT (penjelajah luar angkasa).", info: "ASTRONAUT = Astronot (dibaca: as-tro-not)." },
+        { word: "SUNFLOWER", clue: "Bahasa Inggris dari BUNGA MATAHARI (bunga kuning besar).", info: "SUNFLOWER = Bunga Matahari (dibaca: san-flau-er)." },
+        { word: "PLAYGROUND", clue: "Bahasa Inggris dari TAMAN BERMAIN (tempat ayunan dan perosotan).", info: "PLAYGROUND = Taman Bermain (dibaca: plei-graund)." }
+      ],
+      matematika: [
+        { word: "125", clue: "Kode 3 angka: Hasil dari 25 × 5 adalah...", info: "25 × 5 = 125." },
+        { word: "48", clue: "Kode 2 angka: Hasil dari 6 × 8 adalah...", info: "6 × 8 = 48." },
+        { word: "365", clue: "Kode 3 angka: Jumlah hari dalam 1 tahun biasa.", info: "1 tahun biasa = 365 hari." },
+        { word: "150", clue: "Kode 3 angka: Ibu punya 200 permen, dibagikan 50 permen. Sisanya...", info: "200 - 50 = 150." },
+        { word: "72", clue: "Kode 2 angka: Hasil dari 9 × 8 adalah...", info: "9 × 8 = 72." },
+        { word: "180", clue: "Kode 3 angka: Jumlah menit dalam 3 jam (1 jam = 60 menit).", info: "3 × 60 = 180 menit." },
+        { word: "240", clue: "Kode 3 angka: Hasil dari 120 + 120 adalah...", info: "120 + 120 = 240." },
+        { word: "56", clue: "Kode 2 angka: Hasil dari 7 × 8 adalah...", info: "7 × 8 = 56." },
+        { word: "500", clue: "Kode 3 angka: Setengah dari 1.000 adalah...", info: "1.000 ÷ 2 = 500." },
+        { word: "84", clue: "Kode 2 angka: Hasil dari 42 × 2 adalah...", info: "42 × 2 = 84." },
+        { word: "36", clue: "Kode 2 angka: Jumlah bulan dalam 3 tahun (1 tahun = 12 bulan).", info: "3 × 12 = 36 bulan." },
+        { word: "95", clue: "Kode 2 angka: Bilangan ganjil terbesar sebelum 97.", info: "Bilangan ganjil sebelum 97 adalah 95." },
+        { word: "250", clue: "Kode 3 angka: Tabungan Rp100 ditambah Rp150 sama dengan...", info: "100 + 150 = 250." },
+        { word: "63", clue: "Kode 2 angka: Hasil dari 7 × 9 adalah...", info: "7 × 9 = 63." },
+        { word: "105", clue: "Kode 3 angka: Hasil dari (10 × 10) + 5 adalah...", info: "100 + 5 = 105." },
+        { word: "315", clue: "Kode 3 angka: Ratusanku 3, puluhanku 1, satuanku 5.", info: "300 + 10 + 5 = 315." }
+      ]
+    };
+
+    const BROKERS = [
+      "wss://broker.emqx.io:8084/mqtt",
+      "wss://broker.hivemq.com:8884/mqtt"
+    ];
+
+    let client = null;
+    let roomCode = "";
+    let isSolo = false;
+    let soundOn = true;
+    let myId = "p_" + Math.random().toString(36).substring(2, 8);
+    let myRole = "Ayah";
+    let myEmoji = "👨";
+    let myName = "Ayah";
+
+    let gameState = {
+      topic: "hewan",
+      word: "GAJAH",
+      clue: "Hewan darat terbesar dengan belalai panjang dan telinga lebar.",
+      info: "Gajah memakai belalainya untuk minum dan mengambil makanan.",
+      guessed: [],
+      maxLives: 7,
+      score: 0,
+      playMode: "coop",
+      turnOrder: [],
+      turnIndex: 0,
+      secretAuthorId: null,
+      players: {}
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function playTone(type) {
+      if (!soundOn) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        const now = ctx.currentTime;
+        if (type === "correct") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.08);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } else if (type === "wrong") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.setValueAtTime(160, now + 0.1);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now);
+          osc.stop(now + 0.28);
+        } else if (type === "win") {
+          osc.type = "sine";
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+            osc.frequency.setValueAtTime(freq, now + i * 0.1);
+          });
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+          osc.start(now);
+          osc.stop(now + 0.55);
+        }
+      } catch (e) {}
+    }
+
+    $("btnSound").addEventListener("click", () => {
+      soundOn = !soundOn;
+      $("btnSound").textContent = soundOn ? "🔊" : "🔇";
+    });
+
+    function showStatus(msg, type = "") {
+      const box = $("lobbyStatus");
+      box.textContent = msg;
+      box.className = "status-box show " + type;
+    }
+
+    function showToast(text) {
+      const existing = document.querySelector(".floating-toast");
+      if (existing) existing.remove();
+      const div = document.createElement("div");
+      div.className = "floating-toast";
+      div.textContent = text;
+      document.body.appendChild(div);
+      setTimeout(() => div.remove(), 2600);
+    }
+
+    document.querySelectorAll(".role-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".role-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        myRole = btn.dataset.role;
+        myEmoji = btn.dataset.emoji;
+        $("playerNameInput").value = myRole;
+      });
+    });
+
+    function generateRoomCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "";
+      for (let i = 0; i < 5; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return code;
+    }
+
+    function getRandomQuestion(topic, excludeWord) {
+      const list = QUESTION_BANKS[topic] || QUESTION_BANKS.hewan;
+      const pool = list.filter((a) => a.word !== excludeWord);
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function connectMQTT(code, isCreator, brokerIndex = 0) {
+      if (typeof mqtt === "undefined") {
+        showStatus("Koneksi internet belum siap. Muat ulang halaman atau coba Mode 1 HP di bawah.", "error");
+        $("btnCreateRoom").disabled = false;
+        $("btnJoinRoom").disabled = false;
+        return;
+      }
+
+      myName = $("playerNameInput").value.trim() || myRole;
+      roomCode = code;
+      isSolo = false;
+
+      if (client) {
+        try { client.end(true); } catch (e) {}
+      }
+
+      const brokerUrl = BROKERS[brokerIndex];
+      showStatus("Menghubungkan ke jaringan keluarga (" + (brokerIndex + 1) + "/" + BROKERS.length + ")...");
+
+      client = mqtt.connect(brokerUrl, {
+        clientId: "keluarga_" + myId + "_" + Date.now(),
+        connectTimeout: 8000,
+        reconnectPeriod: 3000
+      });
+
+      const baseTopic = "keluarga_tebak_edukasi_v5_2026/" + roomCode;
+      const stateTopic = baseTopic + "/state";
+      const actionTopic = baseTopic + "/action";
+      let connected = false;
+
+      const fallbackTimer = setTimeout(() => {
+        if (!connected && brokerIndex + 1 < BROKERS.length) {
+          connectMQTT(code, isCreator, brokerIndex + 1);
+        } else if (!connected) {
+          showStatus("Gagal terhubung ke internet. Periksa koneksi datamu lalu coba lagi.", "error");
+          $("btnCreateRoom").disabled = false;
+          $("btnJoinRoom").disabled = false;
+        }
+      }, 8500);
+
+      client.on("connect", () => {
+        connected = true;
+        clearTimeout(fallbackTimer);
+        $("connBadge").textContent = "Online";
+        $("connBadge").classList.add("online");
+
+        client.subscribe([stateTopic, actionTopic], (err) => {
+          if (err) {
+            showStatus("Gagal masuk ke ruang: " + err.message, "error");
+            return;
+          }
+          if (isCreator) {
+            const first = getRandomQuestion("hewan", "");
+            gameState = {
+              topic: "hewan",
+              word: first.word,
+              clue: first.clue,
+              info: first.info,
+              guessed: [],
+              maxLives: 7,
+              score: 0,
+              playMode: "coop",
+              turnOrder: [myId],
+              turnIndex: 0,
+              secretAuthorId: null,
+              players: { [myId]: { name: myName, emoji: myEmoji } }
+            };
+            publishState();
+            enterGameScreen();
+          } else {
+            client.publish(actionTopic, JSON.stringify({
+              type: "JOIN",
+              playerId: myId,
+              name: myName,
+              emoji: myEmoji
+            }));
+            enterGameScreen();
+          }
+        });
+      });
+
+      client.on("message", (topic, payload) => {
+        try {
+          const data = JSON.parse(payload.toString());
+          if (topic === stateTopic) {
+            gameState = data;
+            if (!gameState.players) gameState.players = {};
+            if (!gameState.turnOrder) gameState.turnOrder = Object.keys(gameState.players);
+            let changed = false;
+            if (!gameState.players[myId]) {
+              gameState.players[myId] = { name: myName, emoji: myEmoji };
+              changed = true;
+            }
+            if (!gameState.turnOrder.includes(myId)) {
+              gameState.turnOrder.push(myId);
+              changed = true;
+            }
+            if (changed) publishState();
+            renderGame();
+          } else if (topic === actionTopic) {
+            if (data.type === "JOIN") {
+              gameState.players[data.playerId] = { name: data.name, emoji: data.emoji };
+              if (!gameState.turnOrder) gameState.turnOrder = [];
+              if (!gameState.turnOrder.includes(data.playerId)) {
+                gameState.turnOrder.push(data.playerId);
+              }
+              publishState();
+              renderGame();
+              if (data.playerId !== myId) {
+                showToast(data.emoji + " " + data.name + " bergabung!");
+              }
+            } else if (data.type === "REACT") {
+              showToast(data.sender + ": " + data.text);
+            }
+          }
+        } catch (e) {}
+      });
+    }
+
+    function publishState() {
+      if (isSolo || !client || !client.connected) return;
+      const stateTopic = "keluarga_tebak_edukasi_v5_2026/" + roomCode + "/state";
+      client.publish(stateTopic, JSON.stringify(gameState), { retain: true });
+    }
+
+    function sendReaction(text) {
+      showToast(myEmoji + " " + myName + ": " + text);
+      if (isSolo || !client || !client.connected) return;
+      const actionTopic = "keluarga_tebak_edukasi_v5_2026/" + roomCode + "/action";
+      client.publish(actionTopic, JSON.stringify({
+        type: "REACT",
+        sender: myEmoji + " " + myName,
+        text: text
+      }));
+    }
+
+    function enterGameScreen() {
+      $("lobbyScreen").classList.add("hidden");
+      $("gameScreen").classList.remove("hidden");
+      $("btnCreateRoom").disabled = false;
+      $("btnJoinRoom").disabled = false;
+      if (isSolo) {
+        $("roomBar").classList.add("hidden");
+        $("modeBar").classList.add("hidden");
+      } else {
+        $("roomBar").classList.remove("hidden");
+        $("modeBar").classList.remove("hidden");
+        $("displayRoomCode").textContent = roomCode;
+      }
+      renderGame();
+    }
+
+    function getActiveGuessers() {
+      const order = (gameState.turnOrder || []).filter((id) => gameState.players && gameState.players[id]);
+      if (gameState.secretAuthorId && order.length > 1) {
+        return order.filter((id) => id !== gameState.secretAuthorId);
+      }
+      return order;
+    }
+
+    function getCurrentTurnPlayerId() {
+      const guessers = getActiveGuessers();
+      if (guessers.length === 0) return myId;
+      const idx = (gameState.turnIndex || 0) % guessers.length;
+      return guessers[idx];
+    }
+
+    function isNumericAnswer(word) {
+      return /^[0-9\s]+$/.test(word);
+    }
+
+    function renderGame() {
+      const currentTopic = gameState.topic || "hewan";
+      document.querySelectorAll(".topic-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.topic === currentTopic);
+      });
+
+      const playMode = gameState.playMode || "coop";
+      $("tabCoop").classList.toggle("active", playMode === "coop");
+      $("tabTurn").classList.toggle("active", playMode === "turn");
+
+      const currentTurnId = getCurrentTurnPlayerId();
+      const isAuthorOfSecret = gameState.secretAuthorId && gameState.secretAuthorId === myId && Object.keys(gameState.players || {}).length > 1;
+
+      const pBar = $("playersBar");
+      pBar.innerHTML = "";
+      Object.entries(gameState.players || {}).forEach(([pid, p]) => {
+        const chip = document.createElement("span");
+        chip.className = "player-chip";
+        let label = p.emoji + " " + p.name;
+        if (pid === gameState.secretAuthorId) {
+          label += " 🤫";
+        } else if (playMode === "turn" && pid === currentTurnId) {
+          chip.classList.add("active-turn");
+          label += " 👈";
+        }
+        chip.textContent = label;
+        pBar.appendChild(chip);
+      });
+
+      const turnBanner = $("turnBanner");
+      let canGuessNow = true;
+      if (isAuthorOfSecret) {
+        canGuessNow = false;
+        turnBanner.className = "turn-banner wait-turn";
+        turnBanner.textContent = "🤫 Ini soal rahasiamu! Biarkan keluarga yang menebak.";
+      } else if (playMode === "coop" || isSolo) {
+        canGuessNow = true;
+        turnBanner.className = "turn-banner";
+        turnBanner.textContent = "🤝 Mode Main Bareng: Semua bebas menebak!";
+      } else {
+        const activePlayer = (gameState.players && gameState.players[currentTurnId]) || { name: "Pemain", emoji: "👤" };
+        if (currentTurnId === myId) {
+          canGuessNow = true;
+          turnBanner.className = "turn-banner my-turn";
+          turnBanner.textContent = "✨ Giliranmu memilih 1 karakter sekarang!";
+        } else {
+          canGuessNow = false;
+          turnBanner.className = "turn-banner wait-turn";
+          turnBanner.textContent = "⏳ Giliran " + activePlayer.emoji + " " + activePlayer.name + " menebak...";
+        }
+      }
+
+      const wordChars = new Set(gameState.word.replace(/\s+/g, "").split(""));
+      const wrongGuesses = gameState.guessed.filter((l) => !wordChars.has(l));
+      const livesLeft = Math.max(0, gameState.maxLives - wrongGuesses.length);
+
+      $("balloonsDisplay").textContent = livesLeft > 0 ? "🎈".repeat(livesLeft) : "💥 Habis!";
+      $("scoreText").textContent = "Skor: " + gameState.score;
+      $("clueDisplay").textContent = "💡 Petunjuk: " + gameState.clue;
+
+      const isWon = [...wordChars].every((l) => gameState.guessed.includes(l));
+      const isLost = livesLeft === 0;
+      const banner = $("resultBanner");
+      const extraInfo = gameState.info ? " (" + gameState.info + ")" : "";
+      if (isWon) {
+        banner.className = "banner-result banner-win";
+        banner.textContent = "🎉 HORE! Benar: " + gameState.word + extraInfo;
+        banner.classList.remove("hidden");
+      } else if (isLost) {
+        banner.className = "banner-result banner-lose";
+        banner.textContent = "😅 Balonnya habis! Jawabannya: " + gameState.word + extraInfo;
+        banner.classList.remove("hidden");
+      } else {
+        banner.classList.add("hidden");
+      }
+
+      const slotsDiv = $("wordSlots");
+      slotsDiv.innerHTML = "";
+      gameState.word.split("").forEach((char) => {
+        const slot = document.createElement("div");
+        if (char === " ") {
+          slot.className = "slot space";
+        } else {
+          slot.className = "slot";
+          if (gameState.guessed.includes(char) || isLost || isAuthorOfSecret) {
+            slot.textContent = char;
+          }
+        }
+        slotsDiv.appendChild(slot);
+      });
+
+      const kb = $("keyboard");
+      kb.innerHTML = "";
+      const useNumpad = isNumericAnswer(gameState.word);
+      kb.className = useNumpad ? "keyboard numpad" : "keyboard";
+      const keys = useNumpad ? "1234567890".split("") : "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+
+      keys.forEach((charKey) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "key";
+        btn.textContent = charKey;
+        if (gameState.guessed.includes(charKey)) {
+          btn.disabled = true;
+          btn.classList.add(wordChars.has(charKey) ? "correct" : "wrong");
+        } else if (isWon || isLost || !canGuessNow) {
+          btn.disabled = true;
+        }
+        btn.addEventListener("click", () => handleGuess(charKey));
+        kb.appendChild(btn);
+      });
+    }
+
+    function handleGuess(charKey) {
+      if (gameState.guessed.includes(charKey)) return;
+      gameState.guessed.push(charKey);
+      const wordChars = new Set(gameState.word.replace(/\s+/g, "").split(""));
+      const isCorrectChar = wordChars.has(charKey);
+      const isWon = [...wordChars].every((l) => gameState.guessed.includes(l));
+
+      if (isWon) {
+        gameState.score += 10;
+        playTone("win");
+      } else if (isCorrectChar) {
+        playTone("correct");
+      } else {
+        playTone("wrong");
+      }
+
+      if ((gameState.playMode || "coop") === "turn") {
+        const guessers = getActiveGuessers();
+        if (guessers.length > 0) {
+          gameState.turnIndex = ((gameState.turnIndex || 0) + 1) % guessers.length;
+        }
+      }
+      renderGame();
+      publishState();
+    }
+
+    document.querySelectorAll(".topic-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const selectedTopic = btn.dataset.topic;
+        const nextQ = getRandomQuestion(selectedTopic, gameState.word);
+        gameState.topic = selectedTopic;
+        gameState.word = nextQ.word;
+        gameState.clue = nextQ.clue;
+        gameState.info = nextQ.info || "";
+        gameState.guessed = [];
+        gameState.secretAuthorId = null;
+        renderGame();
+        publishState();
+        const labelMap = {
+          hewan: "🦁 Topik Hewan",
+          inggris: "🇬🇧 Topik Bahasa Inggris",
+          matematika: "🔢 Topik Matematika"
+        };
+        showToast("Ganti ke " + labelMap[selectedTopic]);
+      });
+    });
+
+    $("tabCoop").addEventListener("click", () => {
+      if (gameState.playMode === "coop") return;
+      gameState.playMode = "coop";
+      renderGame();
+      publishState();
+      showToast("Beralih ke Mode Main Bareng");
+    });
+
+    $("tabTurn").addEventListener("click", () => {
+      if (gameState.playMode === "turn") return;
+      gameState.playMode = "turn";
+      gameState.turnIndex = 0;
+      renderGame();
+      publishState();
+      showToast("Beralih ke Mode Main Bergantian");
+    });
+
+    $("btnCreateRoom").addEventListener("click", () => {
+      $("btnCreateRoom").disabled = true;
+      connectMQTT(generateRoomCode(), true, 0);
+    });
+
+    $("btnJoinRoom").addEventListener("click", () => {
+      const code = $("joinCodeInput").value.trim().toUpperCase();
+      if (code.length < 4) {
+        showStatus("Masukkan 5 huruf/angka Kode Ruang dari HP pembuat ruang.", "error");
+        return;
+      }
+      $("btnJoinRoom").disabled = true;
+      connectMQTT(code, false, 0);
+    });
+
+    $("btnSoloMode").addEventListener("click", () => {
+      isSolo = true;
+      myName = $("playerNameInput").value.trim() || myRole;
+      const first = getRandomQuestion("hewan", "");
+      gameState = {
+        topic: "hewan",
+        word: first.word,
+        clue: first.clue,
+        info: first.info,
+        guessed: [],
+        maxLives: 7,
+        score: 0,
+        playMode: "coop",
+        turnOrder: [myId],
+        turnIndex: 0,
+        secretAuthorId: null,
+        players: { [myId]: { name: myName, emoji: myEmoji } }
+      };
+      $("connBadge").textContent = "Mode 1 HP";
+      enterGameScreen();
+    });
+
+    $("btnNextAuto").addEventListener("click", () => {
+      const currentTopic = gameState.topic || "hewan";
+      const next = getRandomQuestion(currentTopic, gameState.word);
+      gameState.word = next.word;
+      gameState.clue = next.clue;
+      gameState.info = next.info || "";
+      gameState.guessed = [];
+      gameState.secretAuthorId = null;
+      renderGame();
+      publishState();
+    });
+
+    $("btnToggleCustom").addEventListener("click", () => {
+      $("customWordBox").classList.toggle("hidden");
+    });
+
+    $("btnCancelCustom").addEventListener("click", () => {
+      $("customWordBox").classList.add("hidden");
+    });
+
+    $("btnSendCustom").addEventListener("click", () => {
+      const raw = $("customWordInput").value.trim().toUpperCase();
+      const cleaned = raw.replace(/[^A-Z0-9\s]/g, "");
+      const hasLetters = /[A-Z]/.test(cleaned);
+      const hasNumbers = /[0-9]/.test(cleaned);
+      if (cleaned.length < 1) {
+        showToast("Tulis jawaban minimal 1 huruf atau angka!");
+        return;
+      }
+      if (hasLetters && hasNumbers) {
+        showToast("Gunakan huruf semua ATAU angka semua agar papan tombol pas!");
+        return;
+      }
+      const c = $("customClueInput").value.trim();
+      gameState.word = cleaned;
+      gameState.clue = c || "Soal rahasia buatan " + myName + "!";
+      gameState.info = "";
+      gameState.guessed = [];
+      gameState.secretAuthorId = isSolo ? null : myId;
+      $("customWordInput").value = "";
+      $("customClueInput").value = "";
+      $("customWordBox").classList.add("hidden");
+      renderGame();
+      publishState();
+      showToast("Soal rahasia dikirim ke keluarga!");
+    });
+
+    $("btnCopyCode").addEventListener("click", () => {
+      if (navigator.clipboard) navigator.clipboard.writeText(roomCode);
+      showToast("Kode " + roomCode + " tersalin! Kirim ke WhatsApp keluarga.");
+    });
+
+    $("btnLeave").addEventListener("click", () => {
+      if (client) {
+        try { client.end(true); } catch (e) {}
+      }
+      $("gameScreen").classList.add("hidden");
+      $("lobbyScreen").classList.remove("hidden");
+      $("connBadge").textContent = "Siap";
+      $("connBadge").classList.remove("online");
+      $("lobbyStatus").className = "status-box";
+    });
+
+    document.querySelectorAll(".react-btn").forEach((btn) => {
+      btn.addEventListener("click", () => sendReaction(btn.dataset.react));
+    });
+  </script>
+</body>
+</html>
